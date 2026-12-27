@@ -72,29 +72,4 @@ Render your forms as usual:
 
 The label of a required field has a `required` class. The theme does not style it, so that you can choose how to mark these fields.
 
-## SwitchType
-
-`SwitchType` behaves like `CheckboxType`, accepts the same options, and is displayed as a [switch](https://ui.shadcn.com/docs/components/switch):
-
-```php
-namespace App\Form;
-
-use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\FormBuilderInterface;
-use TalesFromADev\ShadcnBundle\Form\Type\SwitchType;
-
-class NotificationType extends AbstractType
-{
-    public function buildForm(FormBuilderInterface $builder, array $options): void
-    {
-        $builder
-            ->add('newsletter', SwitchType::class, [
-                'required' => false,
-                'help' => 'Receive one email per month.',
-            ])
-        ;
-    }
-}
-```
-
-Next: [customize the theme](theme_customization.md).
+Next: [customize the theme](theme_customization.md) or use the [custom form types](custom_form_types.md).

@@ -46,7 +46,7 @@ for (const name of ['text', 'textarea', 'select', 'multiple', 'checkbox', 'radio
     });
 }
 
-for (const name of ['text', 'textarea', 'select', 'multiple', 'radios', 'checkboxes', 'checkbox', 'radio', 'switch', 'file', 'color', 'money', 'percent', 'date', 'time', 'datetime', 'interval', 'week']) {
+for (const name of ['text', 'textarea', 'select', 'multiple', 'radios', 'checkboxes', 'cards', 'checkbox', 'radio', 'switch', 'file', 'color', 'money', 'percent', 'date', 'time', 'datetime', 'interval', 'week']) {
     test(`${name} shows its error state on every control`, async ({ page }) => {
         const normal = await style(frame(page, name).first(), 'borderTopColor');
 
@@ -59,7 +59,7 @@ for (const name of ['text', 'textarea', 'select', 'multiple', 'radios', 'checkbo
     });
 }
 
-for (const name of ['text', 'radios', 'checkbox', 'switch', 'range', 'date', 'interval']) {
+for (const name of ['text', 'radios', 'cards', 'checkbox', 'switch', 'range', 'date', 'interval']) {
     test(`${name} shows its label and message in the error color`, async ({ page }) => {
         const message = await style(field(page, `${name}-error`, '[role="alert"]'), 'color');
 
@@ -226,6 +226,41 @@ test('only the label of the disabled choice looks disabled', async ({ page }) =>
     const opacities = await styles(field(page, 'one-disabled-choice', 'label'), 'opacity');
 
     expect(opacities).toEqual(['0.5', '1']);
+});
+
+test('a selected card stands out, and shows a single ring on focus', async ({ page }) => {
+    const card = field(page, 'cards-on', '[data-slot="field-label"]');
+    const other = await style(card.last(), 'borderTopColor');
+
+    await field(page, 'cards-on').first().focus();
+    await page.keyboard.press('Shift');
+
+    await expect(card.first()).not.toHaveCSS('border-top-color', other);
+    expect(await style(card.first(), 'boxShadow')).toContain('3px');
+    expect(await style(field(page, 'cards-on').first(), 'boxShadow')).not.toContain('3px');
+});
+
+test('an invalid card has a red border', async ({ page }) => {
+    const normal = await style(field(page, 'cards', '[data-slot="field-label"]').first(), 'borderTopColor');
+
+    const borders = await styles(field(page, 'cards-error', '[data-slot="field-label"]'), 'borderTopColor');
+
+    expect(borders).toHaveLength(2);
+    expect(borders).not.toContain(normal);
+});
+
+test('only the disabled card looks disabled', async ({ page }) => {
+    const opacities = await styles(field(page, 'cards-one-disabled', '[data-slot="field-content"]'), 'opacity');
+    const cursors = await styles(field(page, 'cards-one-disabled', '[data-slot="field-label"]'), 'cursor');
+
+    expect(opacities).toEqual(['0.5', '1']);
+    expect(cursors).toEqual(['not-allowed', 'pointer']);
+});
+
+test('a click on the description of a card selects it', async ({ page }) => {
+    await field(page, 'cards', '[data-slot="field-description"]').click();
+
+    await expect(field(page, 'cards').first()).toBeChecked();
 });
 
 for (const [name, labels] of Object.entries({ date: ['Month', 'Day', 'Year'], time: ['Hour', 'Minute', 'Second'], week: ['Year', 'Week'] })) {

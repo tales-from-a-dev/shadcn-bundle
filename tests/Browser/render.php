@@ -24,6 +24,7 @@ use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\Extension\Core\Type\WeekType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\Forms;
+use TalesFromADev\ShadcnBundle\Form\Type\CardChoiceType;
 use TalesFromADev\ShadcnBundle\Form\Type\SwitchType;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\FormRendererFactory;
 
@@ -40,6 +41,7 @@ $fields = [
     'multiple' => [ChoiceType::class, ['multiple' => true] + $choices],
     'radios' => [ChoiceType::class, ['expanded' => true] + $choices],
     'checkboxes' => [ChoiceType::class, ['expanded' => true, 'multiple' => true] + $choices],
+    'cards' => [CardChoiceType::class, ['choice_description' => ['One' => 'Description']] + $choices],
     'checkbox' => [CheckboxType::class],
     'radio' => [RadioType::class],
     'switch' => [SwitchType::class],
@@ -63,6 +65,8 @@ $cases = [
     'help-html' => [TextType::class, ['help' => '<ul><li>Help</li></ul>', 'help_html' => true]],
     'label-html' => [CheckboxType::class, ['label' => 'I accept the <a href="#">terms</a>, and the <a href="#">policy</a>.', 'label_html' => true]],
     'collection-error' => [CollectionType::class, ['error_bubbling' => false, 'data' => ['valid']], 'Error message', ['valid']],
+    'cards-on' => [CardChoiceType::class, ['data' => 1] + $choices],
+    'cards-one-disabled' => [CardChoiceType::class, ['choice_attr' => ['One' => ['disabled' => true]]] + $choices],
     'one-disabled-choice' => [ChoiceType::class, ['expanded' => true, 'choice_attr' => ['One' => ['disabled' => true]]] + $choices],
     'textarea-1-row' => [TextareaType::class, ['attr' => ['rows' => 1]]],
     'textarea-10-rows' => [TextareaType::class, ['attr' => ['rows' => 10]]],

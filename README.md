@@ -15,11 +15,13 @@ The bulk of the documentation is stored in the [`docs`](docs/index.md) directory
     * [Prerequisites](docs/index.md#prerequisites)
     * [Installation](docs/index.md#installation)
     * [Usage](docs/index.md#usage)
-    * [SwitchType](docs/index.md#switchtype)
 * [Theme customization](docs/theme_customization.md#theme-customization)
     * [Customizing one field](docs/theme_customization.md#customizing-one-field)
     * [Overriding CSS classes](docs/theme_customization.md#overriding-css-classes)
     * [Class blocks list](docs/theme_customization.md#class-blocks-list)
+* [Custom form types](docs/custom_form_types.md#custom-form-types)
+    * [CardChoiceType](docs/custom_form_types.md#cardchoicetype)
+    * [SwitchType](docs/custom_form_types.md#switchtype)
 
 ## Screenshots
 

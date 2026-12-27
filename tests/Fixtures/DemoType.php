@@ -29,6 +29,7 @@ use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\Extension\Core\Type\WeekType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use TalesFromADev\ShadcnBundle\Form\Type\CardChoiceType;
 use TalesFromADev\ShadcnBundle\Form\Type\SwitchType;
 
 final class DemoType extends AbstractType
@@ -51,6 +52,13 @@ final class DemoType extends AbstractType
             ])
             ->add('bio', TextareaType::class, ['attr' => ['rows' => 3, 'placeholder' => 'Tell us about yourself']])
             ->add('plan', ChoiceType::class, ['choices' => self::PLANS, 'help' => 'You can change it at any time.'])
+            ->add('support', CardChoiceType::class, [
+                'choices' => ['Community' => 'community', 'Priority' => 'priority'],
+                'choice_description' => ['Community' => 'Answers from other users.', 'Priority' => 'A reply within one day.'],
+                'placeholder' => false,
+                'data' => 'priority',
+                'attr' => ['class' => 'sm:grid-cols-2'],
+            ])
             ->add('interests', ChoiceType::class, ['choices' => ['Design' => 'design', 'Development' => 'development', 'Marketing' => 'marketing'], 'multiple' => true])
             ->add('billing', ChoiceType::class, [
                 'choices' => ['Monthly' => 'monthly', 'Yearly' => 'yearly', 'Lifetime (sold out)' => 'lifetime'],

@@ -99,6 +99,12 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
   * class_input_switch
   * class_checkbox_group
   * class_radio_group
+* Choice cards
+  * class_card_choice_group
+  * class_card_choice_entry
+  * class_card_choice_content (label and description)
+  * class_card_choice_label
+  * class_card_choice_description
 * Select
   * class_select
   * class_select_multiple (added to class_select)
