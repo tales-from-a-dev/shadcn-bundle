@@ -14,7 +14,7 @@ composer require tales-from-a-dev/shadcn-bundle
 
 ### Register the bundles
 
-If you are using Symfony Flex, this is done automatically. Otherwise, add the following lines to `config/bundles.php`:
+Symfony Flex does this automatically if you accept the contrib recipe of `tales-from-a-dev/twig-tailwind-extra`. If you refuse it, install with `--no-interaction` or do not use Flex, add the missing lines to `config/bundles.php`:
 
 ```php
 // config/bundles.php
@@ -25,6 +25,8 @@ return [
     TalesFromADev\ShadcnBundle\TalesFromADevShadcnBundle::class => ['all' => true],
 ];
 ```
+
+The `Unknown "tailwind_merge" filter` error means that `TalesFromADevTwigExtraTailwindBundle` is not registered.
 
 ### Configure Tailwind CSS
 
