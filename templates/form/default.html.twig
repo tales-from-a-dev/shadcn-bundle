@@ -35,7 +35,7 @@
 {%- endblock addon_content -%}
 
 {%- block form_widget_compound -%}
-    {%- set attr = {'data-slot': 'field-group'}|merge(attr)|merge({class: (block('class_form_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    {%- set attr = {'data-slot': 'field-group'}|merge(attr)|merge({class: (block('class_field_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
     {{- parent() -}}
 {%- endblock form_widget_compound -%}
 
@@ -145,7 +145,7 @@
 {%- block toggle_group_entry_widget -%}
     {%- set valid = valid and form.parent.vars.valid -%}
     {%- set attr = attr|merge({class: (block('class_toggle_group_input') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
-    <label for="{{ id }}" data-slot="toggle-group-item"{% if not valid %} data-invalid="true"{% endif %}{% if disabled or attr.disabled|default(false) %} data-disabled="true"{% endif %} class="{{ block('class_toggle_group_item')|tailwind_merge }}">
+    <label for="{{ id }}" data-slot="toggle-group-item"{% if not valid %} data-invalid="true"{% endif %}{% if disabled or attr.disabled|default(false) %} data-disabled="true"{% endif %} class="{{ block('class_toggle_group_entry')|tailwind_merge }}">
         <input type="{{ form.parent.vars.multiple ? 'checkbox' : 'radio' }}" {{ block('widget_attributes') }} value="{{ value }}"{% if checked %} checked="checked"{% endif %} />
         {%- if label is not same as(false) -%}
             {{- block('form_label_content') -}}
@@ -170,11 +170,11 @@
     {%- if addon_start is not empty or addon_end is not empty -%}
         <div data-slot="input-group" class="{{ (block('class_input_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge }}">
             {%- if addon_start is not empty -%}
-                <span data-slot="input-group-addon" data-align="inline-start" class="{{ (block('class_addon') ~ ' ' ~ block('class_addon_prepend'))|tailwind_merge }}">{{ addon_start }}</span>
+                <span data-slot="input-group-addon" data-align="inline-start" class="{{ (block('class_addon') ~ ' ' ~ block('class_addon_start'))|tailwind_merge }}">{{ addon_start }}</span>
             {%- endif -%}
             {%- with {input_group: true} -%}{{- block('form_widget_simple') -}}{%- endwith -%}
             {%- if addon_end is not empty -%}
-                <span data-slot="input-group-addon" data-align="inline-end" class="{{ (block('class_addon') ~ ' ' ~ block('class_addon_append'))|tailwind_merge }}">{{ addon_end }}</span>
+                <span data-slot="input-group-addon" data-align="inline-end" class="{{ (block('class_addon') ~ ' ' ~ block('class_addon_end'))|tailwind_merge }}">{{ addon_end }}</span>
             {%- endif -%}
         </div>
     {%- else -%}
@@ -281,7 +281,7 @@
 
 {%- block form_help -%}
     {%- if help is not empty -%}
-        {%- set help_attr = {'data-slot': 'field-description'}|merge(help_attr)|merge({class: (block('class_help_text') ~ ' ' ~ help_attr.class|default(''))|tailwind_merge}) -%}
+        {%- set help_attr = {'data-slot': 'field-description'}|merge(help_attr)|merge({class: (block('class_help') ~ ' ' ~ help_attr.class|default(''))|tailwind_merge}) -%}
         <{{ element|default('div') }} id="{{ id }}_help"{% with {attr: help_attr} %}{{ block('attributes') }}{% endwith %}>
             {{- block('form_help_content') -}}
         </{{ element|default('div') }}>
@@ -290,7 +290,7 @@
 
 {%- block form_errors -%}
     {%- if errors|length > 0 -%}
-        <div id="{{ id }}_errors" role="alert" data-slot="field-error" class="{{ block('class_text_error')|tailwind_merge }}">
+        <div id="{{ id }}_errors" role="alert" data-slot="field-error" class="{{ block('class_error')|tailwind_merge }}">
             {%- if errors|length == 1 -%}
                 {%- for error in errors -%}{{ error.message }}{%- endfor -%}
             {%- else -%}
@@ -388,9 +388,9 @@
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="{{ block('class_select_icon')|tailwind_merge }}"><path d="m6 9 6 6 6-6"/></svg>
 {%- endblock icon_select -%}
 
-{%- block class_form_group -%}
+{%- block class_field_group -%}
     group/field-group @container/field-group flex w-full flex-col gap-5 *:data-[slot=field-group]:gap-4
-{%- endblock class_form_group -%}
+{%- endblock class_field_group -%}
 
 {%- block class_row -%}
     group/field flex w-full flex-col gap-2 data-[invalid=true]:text-destructive
@@ -500,9 +500,9 @@
     flex w-fit items-center rounded-lg has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40
 {%- endblock class_toggle_group -%}
 
-{%- block class_toggle_group_item -%}
+{%- block class_toggle_group_entry -%}
     relative inline-flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center gap-1 border border-input bg-transparent px-2.5 text-sm font-medium whitespace-nowrap transition-colors select-none not-first:border-s-0 first:rounded-s-lg last:rounded-e-lg hover:bg-muted has-checked:bg-muted has-focus-visible:z-10 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive dark:data-[invalid=true]:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4
-{%- endblock class_toggle_group_item -%}
+{%- endblock class_toggle_group_entry -%}
 
 {%- block class_toggle_group_input -%}
     sr-only
@@ -544,13 +544,13 @@
     flex shrink-0 items-center gap-2 font-medium text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-4
 {%- endblock class_addon -%}
 
-{%- block class_addon_prepend -%}
+{%- block class_addon_start -%}
     ps-2.5
-{%- endblock class_addon_prepend -%}
+{%- endblock class_addon_start -%}
 
-{%- block class_addon_append -%}
+{%- block class_addon_end -%}
     pe-2.5
-{%- endblock class_addon_append -%}
+{%- endblock class_addon_end -%}
 
 {%- block class_date_group -%}
     flex w-full items-center gap-2
@@ -576,13 +576,13 @@
     {{- block('class_time_separator') -}}
 {%- endblock class_week_separator -%}
 
-{%- block class_help_text -%}
+{%- block class_help -%}
     text-start text-sm leading-normal font-normal text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary
-{%- endblock class_help_text -%}
+{%- endblock class_help -%}
 
-{%- block class_text_error -%}
+{%- block class_error -%}
     text-sm font-normal text-destructive
-{%- endblock class_text_error -%}
+{%- endblock class_error -%}
 
 {%- block class_error_list -%}
     ms-4 flex list-disc flex-col gap-1
