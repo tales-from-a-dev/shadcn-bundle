@@ -23,7 +23,7 @@ The `all tests passed` job of the CI fails unless every other job succeeded: add
 
 ## Architecture
 
-Nearly everything lives in `templates/form/default.html.twig`. The bundle class is empty: it has no service or configuration. There are three custom form types. `SwitchType` is a `CheckboxType` child with its own `switch_widget` block. `CardChoiceType` is an always expanded `ChoiceType` child: it adds a `card_choice_entry` block prefix to its children, so `card_choice_entry_widget` renders the whole card. `ToggleGroupType` works the same way with `toggle_group_entry`.
+Nearly everything lives in `templates/form/default.html.twig`. The bundle class only registers `AddonTypeExtension`, which adds the `addon_*` options to the text and number inputs. It has no configuration. There are three custom form types. `SwitchType` is a `CheckboxType` child with its own `switch_widget` block. `CardChoiceType` is an always expanded `ChoiceType` child: it adds a `card_choice_entry` block prefix to its children, so `card_choice_entry_widget` renders the whole card. `ToggleGroupType` works the same way with `toggle_group_entry`.
 
 The theme `{% use %}`s Symfony's `form_div_layout.html.twig` and overrides its blocks. Two kinds of blocks coexist:
 
@@ -37,7 +37,7 @@ Mechanics to know before editing the theme:
 - `form_row` does not delegate to the parent block, because the parent differs between Symfony 6.4 and 8. It renders a `<fieldset>` with a `<legend>` for compound fields and a `<div>` for the others. `checkbox_row` only switches it to the horizontal orientation.
 - An error on a sub-form or a collection must not color its valid children: `class_row_fieldset` colors the legend only, and `class_row_fieldset_single` colors the whole field for dates and expanded choices.
 - The selects of dates, times and weeks have no visible label: `label_as_attr` makes `widget_attributes` print it as `aria-label`.
-- For `money_widget` and `percent_widget`, the user classes go on the group, which draws the border, and not on the input.
+- `form_widget_simple` delegates to `input_group_widget` when the field has an addon, which calls it back with `input_group` set to render the control. For these inputs, `money_widget` and `percent_widget`, the user classes go on the group, which draws the border, and not on the input.
 - An input with `opacity` paints over its icon unless the icon is positioned, hence `relative` in the `class_*_icon` blocks.
 
 ## Tests

@@ -24,6 +24,7 @@ use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\Extension\Core\Type\WeekType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\Forms;
+use TalesFromADev\ShadcnBundle\Form\Extension\AddonTypeExtension;
 use TalesFromADev\ShadcnBundle\Form\Type\CardChoiceType;
 use TalesFromADev\ShadcnBundle\Form\Type\SwitchType;
 use TalesFromADev\ShadcnBundle\Form\Type\ToggleGroupType;
@@ -52,6 +53,7 @@ $fields = [
     'range' => [RangeType::class],
     'money' => [MoneyType::class],
     'percent' => [PercentType::class],
+    'addons' => [TextType::class, ['addon_start' => 'https://', 'addon_end' => '.com']],
     'date' => [DateType::class, ['widget' => 'choice']],
     'time' => [TimeType::class, ['widget' => 'choice', 'with_seconds' => true]],
     'datetime' => [DateTimeType::class, ['widget' => 'choice']],
@@ -76,6 +78,7 @@ $cases = [
     'textarea-10-rows' => [TextareaType::class, ['attr' => ['rows' => 10]]],
     'textarea-long' => [TextareaType::class, ['data' => str_repeat("Line\n", 10)]],
     'override-select-w-40' => [ChoiceType::class, ['attr' => ['class' => 'w-40']] + $choices],
+    'addon-icon' => [TextType::class, ['addon_start' => '<svg viewBox="0 0 24 24"></svg>', 'addon_html' => true]],
     'override-money-h-12' => [MoneyType::class, ['attr' => ['class' => 'h-12']]],
 ];
 foreach (['checkbox' => CheckboxType::class, 'radio' => RadioType::class, 'switch' => SwitchType::class] as $name => $type) {
@@ -94,7 +97,7 @@ foreach (['h-12', 'rounded-none', 'border-transparent', 'bg-muted', 'px-8', 'w-4
     $cases['override-'.$class] = [TextType::class, ['attr' => ['class' => $class]]];
 }
 
-$factory = Forms::createFormFactory();
+$factory = Forms::createFormFactoryBuilder()->addTypeExtension(new AddonTypeExtension())->getFormFactory();
 $renderer = FormRendererFactory::create();
 $html = '';
 foreach ($cases as $name => $case) {

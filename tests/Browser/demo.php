@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\Forms;
+use TalesFromADev\ShadcnBundle\Form\Extension\AddonTypeExtension;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\DemoType;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\FormRendererFactory;
 
@@ -12,7 +13,7 @@ require dirname(__DIR__, 2).'/vendor/autoload.php';
 Locale::setDefault('en');
 
 $errors = [
-    'This value should not be blank.' => ['name', 'bio', 'seats', 'budget', 'discount', 'start', 'interests'],
+    'This value should not be blank.' => ['name', 'website', 'bio', 'seats', 'budget', 'discount', 'start', 'interests'],
     'This value is not a valid email address.' => ['email'],
     'The selected choice is invalid.' => ['plan', 'support', 'billing', 'period', 'channels', 'color'],
     'This value should be greater than 50.' => ['volume'],
@@ -23,7 +24,7 @@ $errors = [
     'This value should be true.' => ['newsletter', 'public', 'terms'],
 ];
 
-$factory = Forms::createFormFactory();
+$factory = Forms::createFormFactoryBuilder()->addTypeExtension(new AddonTypeExtension())->getFormFactory();
 $form = $factory->createNamed('demo', DemoType::class);
 
 $formWithErrors = $factory->createNamed('demo', DemoType::class);

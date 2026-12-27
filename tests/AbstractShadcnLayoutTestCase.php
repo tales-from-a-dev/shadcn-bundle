@@ -11,6 +11,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormRenderer;
+use TalesFromADev\ShadcnBundle\Form\Extension\AddonTypeExtension;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\StubTranslator;
 use TalesFromADev\Twig\Extra\Tailwind\TailwindExtension;
 use TalesFromADev\Twig\Extra\Tailwind\TailwindRuntime;
@@ -62,6 +63,13 @@ abstract class AbstractShadcnLayoutTestCase extends FormLayoutTestCase
             __DIR__.'/../vendor/symfony/twig-bridge/Resources/views/Form',
             __DIR__.'/../templates/form',
             __DIR__.'/Fixtures/templates',
+        ];
+    }
+
+    protected function getTypeExtensions(): array
+    {
+        return [
+            new AddonTypeExtension(),
         ];
     }
 
