@@ -72,7 +72,7 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
 ## Class blocks list
 
 * Layout
-  * class_form_group
+  * class_field_group
   * class_row
   * class_row_horizontal (checkboxes, radios and switches)
   * class_row_content (label, help and errors of a horizontal row)
@@ -107,7 +107,7 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
   * class_card_choice_description
 * Toggle group
   * class_toggle_group
-  * class_toggle_group_item
+  * class_toggle_group_entry
   * class_toggle_group_input (hides the native control)
 * Select
   * class_select
@@ -118,8 +118,8 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
   * class_input_group
   * class_input_group_control
   * class_addon
-  * class_addon_prepend
-  * class_addon_append
+  * class_addon_start
+  * class_addon_end
 * Date and time
   * class_date_group (date, time and week)
   * class_datetime_group
@@ -132,8 +132,8 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
   * class_button (button and reset)
   * class_submit
 * Help and errors
-  * class_help_text
-  * class_text_error
+  * class_help
+  * class_error
   * class_error_list
 
 ## Icons
