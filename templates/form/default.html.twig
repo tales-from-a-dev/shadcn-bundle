@@ -120,6 +120,26 @@
     </label>
 {%- endblock card_choice_entry_widget -%}
 
+{%- block toggle_group_widget -%}
+    {%- set attr = {'data-slot': 'toggle-group'}|merge(attr)|merge({class: (block('class_toggle_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form -%}
+            {{- form_widget(child, {valid: valid}) -}}
+        {%- endfor -%}
+    </div>
+{%- endblock toggle_group_widget -%}
+
+{%- block toggle_group_entry_widget -%}
+    {%- set valid = valid and form.parent.vars.valid -%}
+    {%- set attr = attr|merge({class: (block('class_toggle_group_input') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    <label for="{{ id }}" data-slot="toggle-group-item"{% if not valid %} data-invalid="true"{% endif %}{% if disabled or attr.disabled|default(false) %} data-disabled="true"{% endif %} class="{{ block('class_toggle_group_item')|tailwind_merge }}">
+        <input type="{{ form.parent.vars.multiple ? 'checkbox' : 'radio' }}" {{ block('widget_attributes') }} value="{{ value }}"{% if checked %} checked="checked"{% endif %} />
+        {%- if label is not same as(false) -%}
+            {{- block('form_label_content') -}}
+        {%- endif -%}
+    </label>
+{%- endblock toggle_group_entry_widget -%}
+
 {%- block money_widget -%}
     {%- set addons = money_pattern|split('{{ widget }}') -%}
     {%- set addon_start = addons[0]|default('')|trim -%}
@@ -462,6 +482,18 @@
 {%- block class_card_choice_description -%}
     text-sm leading-normal font-normal text-muted-foreground
 {%- endblock class_card_choice_description -%}
+
+{%- block class_toggle_group -%}
+    flex w-fit items-center rounded-lg has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40
+{%- endblock class_toggle_group -%}
+
+{%- block class_toggle_group_item -%}
+    relative inline-flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center gap-1 border border-input bg-transparent px-2.5 text-sm font-medium whitespace-nowrap transition-colors select-none not-first:border-s-0 first:rounded-s-lg last:rounded-e-lg hover:bg-muted has-checked:bg-muted has-focus-visible:z-10 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[invalid=true]:border-destructive dark:data-[invalid=true]:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4
+{%- endblock class_toggle_group_item -%}
+
+{%- block class_toggle_group_input -%}
+    sr-only
+{%- endblock class_toggle_group_input -%}
 
 {%- block class_select -%}
     h-8 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent py-1 ps-2.5 pe-8 text-sm transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30 dark:[color-scheme:dark] dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40

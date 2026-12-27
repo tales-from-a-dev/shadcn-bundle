@@ -22,6 +22,7 @@ The bulk of the documentation is stored in the [`docs`](docs/index.md) directory
 * [Custom form types](docs/custom_form_types.md#custom-form-types)
     * [CardChoiceType](docs/custom_form_types.md#cardchoicetype)
     * [SwitchType](docs/custom_form_types.md#switchtype)
+    * [ToggleGroupType](docs/custom_form_types.md#togglegrouptype)
 
 ## Screenshots
 
