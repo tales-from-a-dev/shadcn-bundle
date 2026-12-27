@@ -114,7 +114,7 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
   * class_date_group (date, time and week)
   * class_datetime_group
   * class_dateinterval_group
-  * class_dateinterval_invert
+  * class_dateinterval_row
   * class_time_separator
   * class_week_separator (defaults to class_time_separator)
 * Button

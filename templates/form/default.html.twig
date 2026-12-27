@@ -172,7 +172,7 @@
         {%- set attr = attr|merge({class: (block('class_dateinterval_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
         <div {{ block('widget_container_attributes') }}>
             {%- for child in form -%}
-                {{- form_row(child, child.vars.name == 'invert' ? {row_attr: {class: block('class_dateinterval_invert')}} : {valid: valid}) -}}
+                {{- form_row(child, child.vars.name == 'invert' ? {} : {valid: valid, row_attr: {class: block('class_dateinterval_row')}}) -}}
             {%- endfor -%}
         </div>
     {%- endif -%}
@@ -460,12 +460,12 @@
 {%- endblock class_datetime_group -%}
 
 {%- block class_dateinterval_group -%}
-    grid w-full grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-4
+    flex w-full flex-wrap gap-4
 {%- endblock class_dateinterval_group -%}
 
-{%- block class_dateinterval_invert -%}
-    col-span-full
-{%- endblock class_dateinterval_invert -%}
+{%- block class_dateinterval_row -%}
+    w-auto min-w-20 flex-1
+{%- endblock class_dateinterval_row -%}
 
 {%- block class_time_separator -%}
     text-sm text-muted-foreground

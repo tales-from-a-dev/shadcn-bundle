@@ -120,6 +120,7 @@ final class DateTimeLayoutTest extends AbstractShadcnLayoutTestCase
                 [./div[./span/input[@type="checkbox"][@id="name_invert"]]//label[@for="name_invert"]]
             '
         );
-        $this->assertClasses($html, '/div/div[./span/input]', ['col-span-full']);
+        $this->assertClasses($html, '/div/div[./input[@id="name_years"]]', ['flex-1', 'w-auto'], ['w-full']);
+        $this->assertClasses($html, '/div/div[./span/input]', ['w-full'], ['flex-1']);
     }
 }
