@@ -19,6 +19,8 @@ Use `--no-coverage`: `phpunit.xml.dist` enables coverage reports and `failOnWarn
 
 CI runs `composer cs` on PHP 8.1, the PHPUnit tests on PHP 8.1 to 8.6 with Symfony 6.4, 7.4 and 8.2, and the browser tests. Code must stay compatible with PHP 8.1 and Symfony 6.4.
 
+The `all tests passed` job of the CI fails unless every other job succeeded: add any new job to its `needs`.
+
 ## Architecture
 
 Nearly everything lives in `templates/form/default.html.twig`. The bundle class is empty: it has no service or configuration. There are two custom form types. `SwitchType` is a `CheckboxType` child with its own `switch_widget` block. `CardChoiceType` is an always expanded `ChoiceType` child: it adds a `card_choice_entry` block prefix to its children, so `card_choice_entry_widget` renders the whole card.
