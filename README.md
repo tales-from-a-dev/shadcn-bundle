@@ -20,6 +20,25 @@ The bulk of the documentation is stored in the [`docs`](docs/index.md) directory
     * [Overriding CSS classes](docs/theme_customization.md#overriding-css-classes)
     * [Class blocks list](docs/theme_customization.md#class-blocks-list)
 
+## Screenshots
+
+| Default theme                                                    | Dark theme                                                 |
+|------------------------------------------------------------------|------------------------------------------------------------|
+| ![Default theme](docs/screenshots/default.png)                   | ![Dark theme](docs/screenshots/dark.png)                   |
+| ![Default theme with errors](docs/screenshots/default_error.png) | ![Dark theme with errors](docs/screenshots/dark_error.png) |
+
+## Contributing
+
+`composer test` runs the PHPUnit tests. The browser tests check the styles once the theme is compiled with Tailwind CSS, in light and dark mode:
+
+```bash
+cd tests/Browser
+npm ci && npx playwright install --only-shell chromium
+npm test
+```
+
+After a visible change of the theme, run `npm run screenshots` in the same directory to update the images above from `DemoType`. It needs Firefox (`npx playwright install firefox`), the only browser where the filled part of a range is colored.
+
 ## Credits
 
 * [Romain Monteil](https://github.com/ker0x)

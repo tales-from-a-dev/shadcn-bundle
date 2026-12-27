@@ -1,0 +1,317 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { test as base, expect } from '@playwright/test';
+
+const pagePath = new URL('./build/index.html', import.meta.url);
+const stylesheetPath = fileURLToPath(new URL('./build/theme.css', import.meta.url));
+
+const test = base.extend({
+    theme: ['light', { option: true }],
+    page: async ({ page, theme }, use) => {
+        await page.goto(pagePath.href);
+        await page.addStyleTag({ content: '*, ::before, ::after { transition: none !important; }' });
+        await page.locator('html').evaluate((html, name) => html.classList.add(name), theme);
+        await use(page);
+    },
+});
+
+const field = (page, name, selector = 'input, select, textarea, button') => page.locator(`[data-case="${name}"]`).locator(selector);
+const frame = (page, name) => field(page, name, ['money', 'percent'].some((type) => name.startsWith(type)) ? '[data-slot="input-group"]' : undefined);
+const style = (locator, property, pseudo) => locator.evaluate((element, [name, target]) => getComputedStyle(element, target)[name], [property, pseudo]);
+const styles = (locator, property) => locator.evaluateAll((elements, name) => elements.map((element) => getComputedStyle(element)[name]), property);
+const boxes = (locator) => locator.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()));
+
+const contrastBetween = (page, ...images) => page.evaluate(async (sources) => {
+    const [first, second] = await Promise.all(sources.map(async (source) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${source}`;
+        await image.decode();
+        const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+        context.drawImage(image, 0, 0);
+
+        return context.getImageData(0, 0, image.width, image.height).data;
+    }));
+
+    return first.reduce((max, value, index) => Math.max(max, Math.abs(value - second[index])), 0);
+}, images.map((image) => image.toString('base64')));
+
+for (const name of ['text', 'textarea', 'select', 'multiple', 'checkbox', 'radio', 'file', 'color', 'money', 'percent']) {
+    test(`${name} has a visible border`, async ({ page }) => {
+        const control = frame(page, name);
+
+        const border = await style(control, 'borderTopColor');
+
+        await expect(control).toHaveCSS('border-top-width', '1px');
+        await expect(control).not.toHaveCSS('background-color', border);
+    });
+}
+
+for (const name of ['text', 'textarea', 'select', 'multiple', 'radios', 'checkboxes', 'checkbox', 'radio', 'switch', 'file', 'color', 'money', 'percent', 'date', 'time', 'datetime', 'interval', 'week']) {
+    test(`${name} shows its error state on every control`, async ({ page }) => {
+        const normal = await style(frame(page, name).first(), 'borderTopColor');
+
+        const borders = await styles(frame(page, `${name}-error`), 'borderTopColor');
+        const shadows = await styles(frame(page, `${name}-error`), 'boxShadow');
+
+        expect(borders).not.toHaveLength(0);
+        expect(borders).not.toContain(normal);
+        expect(shadows.filter((shadow) => !shadow.includes('3px'))).toEqual([]);
+    });
+}
+
+for (const name of ['text', 'radios', 'checkbox', 'switch', 'range', 'date', 'interval']) {
+    test(`${name} shows its label and message in the error color`, async ({ page }) => {
+        const message = await style(field(page, `${name}-error`, '[role="alert"]'), 'color');
+
+        const labels = await styles(field(page, `${name}-error`, 'label, legend'), 'color');
+
+        expect(new Set(labels)).toEqual(new Set([message]));
+        await expect(field(page, name, 'label, legend').first()).not.toHaveCSS('color', message);
+    });
+}
+
+test('an error on a collection does not color its valid entries', async ({ page }) => {
+    const message = await style(field(page, 'collection-error', '[role="alert"]'), 'color');
+    const text = await style(field(page, 'text'), 'color');
+
+    await expect(field(page, 'collection-error', 'legend')).toHaveCSS('color', message);
+    await expect(field(page, 'collection-error', 'label')).toHaveCSS('color', text);
+    await expect(field(page, 'collection-error')).toHaveCSS('color', text);
+});
+
+for (const name of ['select', 'file', 'color', 'money', 'percent', 'date', 'time', 'interval', 'week', 'date-single']) {
+    test(`${name} is as high as a text input`, async ({ page }) => {
+        const [text] = await boxes(field(page, 'text'));
+
+        const controls = await boxes(frame(page, name));
+
+        for (const control of controls) {
+            expect(control.height).toBeCloseTo(text.height, 0);
+        }
+    });
+}
+
+for (const [name, count] of Object.entries({ date: 3, time: 3, interval: 3, week: 2 })) {
+    test(`${name} is displayed on one row`, async ({ page }) => {
+        const controls = await boxes(field(page, name));
+
+        expect(controls).toHaveLength(count);
+        expect(new Set(controls.map(({ top }) => top)).size).toBe(1);
+    });
+}
+
+for (const name of ['interval', 'interval-invert']) {
+    test(`${name} fills the width of its row`, async ({ page }) => {
+        const [row] = await boxes(page.locator(`#form_${name}`));
+
+        const controls = await boxes(field(page, name, 'input[type="number"]'));
+
+        expect(controls).toHaveLength(3);
+        expect(controls[0].left).toBeCloseTo(row.left, 0);
+        expect(controls[2].right).toBeCloseTo(row.right, 0);
+    });
+}
+
+test('datetime separates its date and time rows', async ({ page }) => {
+    const [date, time] = await boxes(page.locator('#form_datetime > div'));
+
+    expect(time.top - date.bottom).toBeGreaterThanOrEqual(8);
+});
+
+test('no field overflows its container', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 720 });
+
+    const overflowing = await page.locator('[data-case]').evaluateAll((elements) => elements
+        .filter((element) => element.scrollWidth > element.clientWidth)
+        .map((element) => element.dataset.case));
+
+    expect(overflowing).toEqual([]);
+});
+
+test('fields of a form are evenly separated', async ({ page }) => {
+    const rows = await boxes(page.locator('#group > *'));
+
+    const gaps = rows.slice(1).map((row, index) => Math.round(row.top - rows[index].bottom));
+
+    expect(rows).toHaveLength(5);
+    expect(new Set(gaps)).toEqual(new Set([20]));
+});
+
+for (const name of ['checkbox', 'radio', 'switch']) {
+    test(`${name} is aligned with its label`, async ({ page }) => {
+        const [control] = await boxes(field(page, name));
+        const [label] = await boxes(field(page, name, 'label'));
+
+        expect(label.left).toBeGreaterThan(control.right);
+        expect(Math.abs((control.top + control.bottom) / 2 - (label.top + label.bottom) / 2)).toBeLessThanOrEqual(1);
+    });
+}
+
+for (const name of ['checkbox', 'radio']) {
+    for (const state of ['on', 'on-disabled']) {
+        test(`${name}-${state} shows its icon`, async ({ page }) => {
+            const container = field(page, `${name}-${state}`, `[data-slot^="${name}"]`);
+            const withIcon = await container.screenshot();
+            await container.locator('svg').evaluate((icon) => icon.remove());
+            const withoutIcon = await container.screenshot();
+
+            const contrast = await contrastBetween(page, withIcon, withoutIcon);
+
+            expect(contrast).toBeGreaterThan(64);
+        });
+    }
+
+    test(`${name} hides its icon when it is off`, async ({ page }) => {
+        await expect(field(page, name, 'svg')).toHaveCSS('opacity', '0');
+    });
+}
+
+for (const [direction, moves] of Object.entries({ ltr: 1, rtl: -1 })) {
+    test(`switch moves its thumb when it is on in ${direction}`, async ({ page }) => {
+        await page.locator('html').evaluate((html, dir) => { html.dir = dir; }, direction);
+        const background = await style(field(page, 'switch'), 'backgroundColor');
+
+        const off = await style(field(page, 'switch'), 'translate', '::before');
+        const on = await style(field(page, 'switch-on'), 'translate', '::before');
+
+        expect(off).toBe('none');
+        expect(on).toBe(moves === 1 ? 'calc(100% - 2px)' : 'calc(-100% + 2px)');
+        await expect(field(page, 'switch-on')).not.toHaveCSS('background-color', background);
+    });
+}
+
+for (const [name, width] of Object.entries({ select: null, 'override-select-w-40': 160 })) {
+    test(`${name} shows its icon inside the control`, async ({ page }) => {
+        const [select] = await boxes(field(page, name));
+        const [icon] = await boxes(field(page, name, 'svg'));
+
+        expect(icon.left).toBeGreaterThan((select.left + select.right) / 2);
+        expect(select.right - icon.right).toBeCloseTo(10, 0);
+        expect(icon.top).toBeGreaterThan(select.top);
+        expect(icon.bottom).toBeLessThan(select.bottom);
+        if (width) {
+            expect(select.width).toBe(width);
+        }
+    });
+}
+
+for (const name of ['text', 'textarea', 'select', 'checkbox', 'radio', 'switch', 'money']) {
+    test(`${name} shows a ring on keyboard focus`, async ({ page }) => {
+        const before = await style(frame(page, name), 'boxShadow');
+
+        await field(page, name).focus();
+        await page.keyboard.press('Shift');
+
+        expect(before).not.toContain('3px');
+        expect(await style(frame(page, name), 'boxShadow')).toContain('3px');
+    });
+}
+
+for (const name of ['text', 'textarea', 'select', 'multiple', 'checkbox', 'radio', 'switch', 'file', 'color', 'range', 'money', 'percent', 'button', 'submit']) {
+    test(`disabled ${name} looks disabled`, async ({ page }) => {
+        await expect(frame(page, name)).toHaveCSS('opacity', '1');
+        await expect(frame(page, `${name}-disabled`)).toHaveCSS('opacity', '0.5');
+    });
+}
+
+for (const name of ['text', 'checkbox', 'switch', 'date', 'radios']) {
+    test(`disabled ${name} has a disabled label`, async ({ page }) => {
+        const opacities = await styles(field(page, `${name}-disabled`, 'label, legend'), 'opacity');
+
+        expect(new Set(opacities)).toEqual(new Set(['0.5']));
+    });
+}
+
+test('only the label of the disabled choice looks disabled', async ({ page }) => {
+    const opacities = await styles(field(page, 'one-disabled-choice', 'label'), 'opacity');
+
+    expect(opacities).toEqual(['0.5', '1']);
+});
+
+for (const name of ['text', 'date-single', 'select', 'textarea']) {
+    test(`${name} draws its native parts for the current theme`, async ({ page, theme }) => {
+        await expect(field(page, name)).toHaveCSS('color-scheme', theme === 'dark' ? 'dark' : 'normal');
+    });
+}
+
+test('color shows a usable swatch', async ({ page }) => {
+    const height = await field(page, 'color').evaluate((element) => {
+        const { paddingTop, paddingBottom } = getComputedStyle(element);
+
+        return element.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
+    });
+
+    expect(height).toBeGreaterThanOrEqual(20);
+});
+
+test('textarea follows its rows, or its content without rows', async ({ page }) => {
+    const [oneRow] = await boxes(field(page, 'textarea-1-row'));
+    const [empty] = await boxes(field(page, 'textarea'));
+    const [tenRows] = await boxes(field(page, 'textarea-10-rows'));
+    const [long] = await boxes(field(page, 'textarea-long'));
+
+    expect(oneRow.height).toBeLessThan(empty.height);
+    expect(tenRows.height).toBeGreaterThanOrEqual(200);
+    expect(long.height).toBeGreaterThanOrEqual(200);
+});
+
+test('a label with links reads as a sentence', async ({ page }) => {
+    const gap = await field(page, 'label-html', 'label').evaluate((label) => {
+        const range = document.createRange();
+        range.selectNodeContents(label.lastChild);
+
+        return range.getBoundingClientRect().left - label.querySelector('a:last-of-type').getBoundingClientRect().right;
+    });
+
+    expect(Math.abs(gap)).toBeLessThan(1);
+});
+
+test('html in the help keeps the style of the help', async ({ page }) => {
+    const help = field(page, 'help-html', '#form_help-html_help');
+
+    await expect(help).toHaveText('Help');
+    await expect(help.locator('li')).toHaveCSS('color', await style(help, 'color'));
+    await expect(help).not.toHaveCSS('color', await style(field(page, 'help-html', 'label'), 'color'));
+});
+
+for (const [className, property] of Object.entries({
+    'h-12': 'height',
+    'rounded-none': 'borderTopLeftRadius',
+    'border-transparent': 'borderTopColor',
+    'bg-muted': 'backgroundColor',
+    'px-8': 'paddingLeft',
+    'w-40': 'width',
+})) {
+    test(`${className} overrides the theme`, async ({ page, theme }) => {
+        test.skip(theme === 'dark' && className === 'bg-muted', 'The theme sets the dark background with its own variant');
+        const expected = await page.locator('body').evaluate((body, [name, key]) => {
+            const reference = document.createElement('div');
+            reference.className = name;
+            body.append(reference);
+
+            return getComputedStyle(reference)[key];
+        }, [className, property]);
+
+        const actual = await style(field(page, `override-${className}`), property);
+
+        expect(actual).toBe(expected);
+    });
+}
+
+test('money applies the height to the whole group', async ({ page }) => {
+    await expect(field(page, 'override-money-h-12', '[data-slot="input-group"]')).toHaveCSS('height', '48px');
+    await expect(field(page, 'override-money-h-12')).toHaveCSS('height', '46px');
+});
+
+test('every class of the theme exists in the stylesheet', async ({ page }) => {
+    const stylesheet = readFileSync(stylesheetPath, 'utf8');
+    const markers = /^(peer|required|group\/[\w-]+)$/;
+
+    const selectors = await page.locator('main').evaluate((main) => [
+        ...new Set([...main.querySelectorAll('[class]')].flatMap((element) => [...element.classList])),
+    ].map((name) => [name, `.${CSS.escape(name)}`]));
+    const missing = selectors.filter(([name, selector]) => !markers.test(name) && !stylesheet.includes(selector)).map(([name]) => name);
+
+    expect(selectors.length).toBeGreaterThan(50);
+    expect(missing).toEqual([]);
+});
