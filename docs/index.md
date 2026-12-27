@@ -72,4 +72,4 @@ Render your forms as usual:
 
 The label of a required field has a `required` class. The theme does not style it, so that you can choose how to mark these fields.
 
-Next: [customize the theme](theme_customization.md) or use the [custom form types](custom_form_types.md).
+Next: [customize the theme](theme_customization.md), add [addons to your inputs](input_addons.md) or use the [custom form types](custom_form_types.md).

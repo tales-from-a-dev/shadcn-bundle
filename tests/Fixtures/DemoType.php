@@ -51,6 +51,7 @@ final class DemoType extends AbstractType
                 'first_options' => ['label' => 'Password', 'help' => '<ul class="ms-4 list-disc"><li>8 characters or more</li><li>At least one digit</li></ul>', 'help_html' => true],
                 'second_options' => ['label' => 'Confirm password'],
             ])
+            ->add('website', TextType::class, ['addon_start' => 'https://', 'attr' => ['placeholder' => 'example.com']])
             ->add('bio', TextareaType::class, ['attr' => ['rows' => 3, 'placeholder' => 'Tell us about yourself']])
             ->add('plan', ChoiceType::class, ['choices' => self::PLANS, 'help' => 'You can change it at any time.'])
             ->add('support', CardChoiceType::class, [

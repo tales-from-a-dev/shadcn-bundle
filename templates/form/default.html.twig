@@ -1,25 +1,38 @@
 {% use "form_div_layout.html.twig" %}
 
 {%- block form_widget_simple -%}
-    {%- set type = type|default('text') -%}
-    {%- if type != 'hidden' -%}
-        {%- if input_group|default(false) -%}
-            {%- set attr = {'data-slot': 'input-group-control'}|merge(attr)|merge({class: block('class_input_group_control')|tailwind_merge}) -%}
-        {%- else -%}
-            {%- if type == 'range' -%}
-                {%- set attr_class = block('class_input_range') -%}
-            {%- elseif type == 'file' -%}
-                {%- set attr_class = block('class_input_file') -%}
-            {%- elseif type == 'color' -%}
-                {%- set attr_class = block('class_input_color') -%}
+    {%- if not input_group|default(false) and (addon_start|default('') is not empty or addon_end|default('') is not empty) -%}
+        {%- set addon_start -%}{%- with {addon: addon_start} -%}{{- block('addon_content') -}}{%- endwith -%}{%- endset -%}
+        {%- set addon_end -%}{%- with {addon: addon_end} -%}{{- block('addon_content') -}}{%- endwith -%}{%- endset -%}
+        {{- block('input_group_widget') -}}
+    {%- else -%}
+        {%- set type = type|default('text') -%}
+        {%- if type != 'hidden' -%}
+            {%- if input_group|default(false) -%}
+                {%- set attr = {'data-slot': 'input-group-control'}|merge(attr)|merge({class: block('class_input_group_control')|tailwind_merge}) -%}
             {%- else -%}
-                {%- set attr_class = block('class_input_text') -%}
+                {%- if type == 'range' -%}
+                    {%- set attr_class = block('class_input_range') -%}
+                {%- elseif type == 'file' -%}
+                    {%- set attr_class = block('class_input_file') -%}
+                {%- elseif type == 'color' -%}
+                    {%- set attr_class = block('class_input_color') -%}
+                {%- else -%}
+                    {%- set attr_class = block('class_input_text') -%}
+                {%- endif -%}
+                {%- set attr = {'data-slot': 'input'}|merge(attr)|merge({class: (attr_class ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
             {%- endif -%}
-            {%- set attr = {'data-slot': 'input'}|merge(attr)|merge({class: (attr_class ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
         {%- endif -%}
+        {{- parent() -}}
     {%- endif -%}
-    {{- parent() -}}
 {%- endblock form_widget_simple -%}
+
+{%- block addon_content -%}
+    {%- if addon is not empty -%}
+        {%- set content = translation_domain is same as(false) ? addon : addon|trans({}, translation_domain) -%}
+        {{- addon_html ? content|raw : content -}}
+    {%- endif -%}
+{%- endblock addon_content -%}
 
 {%- block form_widget_compound -%}
     {%- set attr = {'data-slot': 'field-group'}|merge(attr)|merge({class: (block('class_form_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
@@ -142,8 +155,8 @@
 
 {%- block money_widget -%}
     {%- set addons = money_pattern|split('{{ widget }}') -%}
-    {%- set addon_start = addons[0]|default('')|trim -%}
-    {%- set addon_end = addons[1]|default('')|trim -%}
+    {%- set addon_start -%}{{- addons[0]|default('')|trim|form_encode_currency -}}{%- endset -%}
+    {%- set addon_end -%}{{- addons[1]|default('')|trim|form_encode_currency -}}{%- endset -%}
     {{- block('input_group_widget') -}}
 {%- endblock money_widget -%}
 
@@ -154,18 +167,18 @@
 {%- endblock percent_widget -%}
 
 {%- block input_group_widget -%}
-    {%- if addon_start or addon_end -%}
+    {%- if addon_start is not empty or addon_end is not empty -%}
         <div data-slot="input-group" class="{{ (block('class_input_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge }}">
-            {%- if addon_start -%}
-                <span data-slot="input-group-addon" data-align="inline-start" class="{{ (block('class_addon') ~ ' ' ~ block('class_addon_prepend'))|tailwind_merge }}">{{ addon_start|form_encode_currency }}</span>
+            {%- if addon_start is not empty -%}
+                <span data-slot="input-group-addon" data-align="inline-start" class="{{ (block('class_addon') ~ ' ' ~ block('class_addon_prepend'))|tailwind_merge }}">{{ addon_start }}</span>
             {%- endif -%}
             {%- with {input_group: true} -%}{{- block('form_widget_simple') -}}{%- endwith -%}
-            {%- if addon_end -%}
-                <span data-slot="input-group-addon" data-align="inline-end" class="{{ (block('class_addon') ~ ' ' ~ block('class_addon_append'))|tailwind_merge }}">{{ addon_end|form_encode_currency }}</span>
+            {%- if addon_end is not empty -%}
+                <span data-slot="input-group-addon" data-align="inline-end" class="{{ (block('class_addon') ~ ' ' ~ block('class_addon_append'))|tailwind_merge }}">{{ addon_end }}</span>
             {%- endif -%}
         </div>
     {%- else -%}
-        {{- block('form_widget_simple') -}}
+        {%- with {addon_start: null, addon_end: null} -%}{{- block('form_widget_simple') -}}{%- endwith -%}
     {%- endif -%}
 {%- endblock input_group_widget -%}
 
@@ -528,7 +541,7 @@
 {%- endblock class_input_group_control -%}
 
 {%- block class_addon -%}
-    flex shrink-0 items-center font-medium text-muted-foreground select-none
+    flex shrink-0 items-center gap-2 font-medium text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-4
 {%- endblock class_addon -%}
 
 {%- block class_addon_prepend -%}

@@ -37,6 +37,18 @@ final class BundleTest extends KernelTestCase
         yield 'block overridden for all forms' => [[self::THEME, 'custom.html.twig'], 'class="custom-input h-12 w-40"'];
     }
 
+    public function testAddonOptionsAreRegistered(): void
+    {
+        self::bootKernel(['form_themes' => [self::THEME]]);
+        $container = self::getContainer();
+        $form = $container->get('test.form.factory')->createNamed('name', TextType::class, null, ['addon_start' => 'https://']);
+
+        $html = $container->get('twig')->createTemplate('{{ form_widget(form) }}')->render(['form' => $form->createView()]);
+
+        $this->assertStringContainsString('data-slot="input-group"', $html);
+        $this->assertStringContainsString('>https://</span>', $html);
+    }
+
     /**
      * @param array{form_themes?: list<string>} $options
      */

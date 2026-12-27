@@ -16,7 +16,7 @@ const test = base.extend({
 });
 
 const field = (page, name, selector = 'input, select, textarea, button') => page.locator(`[data-case="${name}"]`).locator(selector);
-const frame = (page, name) => field(page, name, ['money', 'percent'].some((type) => name.startsWith(type)) ? '[data-slot="input-group"]' : undefined);
+const frame = (page, name) => field(page, name, ['money', 'percent', 'addons'].some((type) => name.startsWith(type)) ? '[data-slot="input-group"]' : undefined);
 const style = (locator, property, pseudo) => locator.evaluate((element, [name, target]) => getComputedStyle(element, target)[name], [property, pseudo]);
 const styles = (locator, property) => locator.evaluateAll((elements, name) => elements.map((element) => getComputedStyle(element)[name]), property);
 const boxes = (locator) => locator.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()));
@@ -35,7 +35,7 @@ const contrastBetween = (page, ...images) => page.evaluate(async (sources) => {
     return first.reduce((max, value, index) => Math.max(max, Math.abs(value - second[index])), 0);
 }, images.map((image) => image.toString('base64')));
 
-for (const name of ['text', 'textarea', 'select', 'multiple', 'checkbox', 'radio', 'file', 'color', 'money', 'percent']) {
+for (const name of ['text', 'textarea', 'select', 'multiple', 'checkbox', 'radio', 'file', 'color', 'money', 'percent', 'addons']) {
     test(`${name} has a visible border`, async ({ page }) => {
         const control = frame(page, name);
 
@@ -46,7 +46,7 @@ for (const name of ['text', 'textarea', 'select', 'multiple', 'checkbox', 'radio
     });
 }
 
-for (const name of ['text', 'textarea', 'select', 'multiple', 'radios', 'checkboxes', 'cards', 'checkbox', 'radio', 'switch', 'file', 'color', 'money', 'percent', 'date', 'time', 'datetime', 'interval', 'week']) {
+for (const name of ['text', 'textarea', 'select', 'multiple', 'radios', 'checkboxes', 'cards', 'checkbox', 'radio', 'switch', 'file', 'color', 'money', 'percent', 'addons', 'date', 'time', 'datetime', 'interval', 'week']) {
     test(`${name} shows its error state on every control`, async ({ page }) => {
         const normal = await style(frame(page, name).first(), 'borderTopColor');
 
@@ -79,7 +79,7 @@ test('an error on a collection does not color its valid entries', async ({ page 
     await expect(field(page, 'collection-error')).toHaveCSS('color', text);
 });
 
-for (const name of ['select', 'file', 'color', 'money', 'percent', 'date', 'time', 'interval', 'week', 'date-single']) {
+for (const name of ['select', 'file', 'color', 'money', 'percent', 'addons', 'date', 'time', 'interval', 'week', 'date-single']) {
     test(`${name} is as high as a text input`, async ({ page }) => {
         const [text] = await boxes(field(page, 'text'));
 
@@ -311,6 +311,23 @@ test('toggles are selected with a click or the arrow keys', async ({ page }) => 
     await page.keyboard.press('ArrowRight');
 
     await expect(inputs.last()).toBeChecked();
+});
+
+test('addons sit inside the border of the input', async ({ page }) => {
+    const [group] = await boxes(field(page, 'addons', '[data-slot="input-group"]'));
+    const [start, end] = await boxes(field(page, 'addons', '[data-slot="input-group-addon"]'));
+    const [input] = await boxes(field(page, 'addons'));
+
+    expect(start.left).toBeGreaterThanOrEqual(group.left);
+    expect(input.left).toBeCloseTo(start.right, 1);
+    expect(end.left).toBeCloseTo(input.right, 1);
+    expect(end.right).toBeLessThanOrEqual(group.right);
+});
+
+test('the icon of an addon has the size of the other icons', async ({ page }) => {
+    const [icon] = await boxes(field(page, 'addon-icon', 'svg'));
+
+    expect([icon.width, icon.height]).toEqual([16, 16]);
 });
 
 for (const [name, labels] of Object.entries({ date: ['Month', 'Day', 'Year'], time: ['Hour', 'Minute', 'Second'], week: ['Year', 'Week'] })) {

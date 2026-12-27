@@ -14,7 +14,7 @@ $builder->add('name', TextType::class, [
 The `attr` classes go on the element that draws the field:
 
 * the control itself for inputs, selects, textareas, checkboxes, radios and switches
-* the group that wraps the input and its symbol for `MoneyType` and `PercentType`
+* the group that wraps the input for `MoneyType`, `PercentType` and the inputs with [addons](input_addons.md)
 * the container for the types made of several controls, like expanded choices or dates with separate selects
 
 A class with a variant only replaces a class with the same variant. For example, the theme sets `text-base md:text-sm` on inputs, so use `text-lg md:text-lg` to change the size on every screen.
@@ -114,7 +114,7 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
   * class_select_multiple (added to class_select)
   * class_select_container
   * class_select_icon
-* Money and percent
+* Input with addons, money and percent
   * class_input_group
   * class_input_group_control
   * class_addon
