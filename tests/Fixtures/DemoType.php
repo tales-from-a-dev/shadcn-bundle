@@ -31,6 +31,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use TalesFromADev\ShadcnBundle\Form\Type\CardChoiceType;
 use TalesFromADev\ShadcnBundle\Form\Type\SwitchType;
+use TalesFromADev\ShadcnBundle\Form\Type\ToggleGroupType;
 
 final class DemoType extends AbstractType
 {
@@ -68,6 +69,7 @@ final class DemoType extends AbstractType
                 'choice_attr' => ['Lifetime (sold out)' => ['disabled' => true]],
                 'help' => 'Yearly plans are cheaper.',
             ])
+            ->add('period', ToggleGroupType::class, ['choices' => ['Day' => 'day', 'Week' => 'week', 'Month' => 'month'], 'placeholder' => false, 'data' => 'week'])
             ->add('channels', ChoiceType::class, ['choices' => ['Email' => 'email', 'SMS' => 'sms', 'Push' => 'push'], 'expanded' => true, 'multiple' => true, 'data' => ['email'], 'attr' => ['class' => 'flex gap-4']])
             ->add('seats', IntegerType::class, ['data' => 5])
             ->add('budget', MoneyType::class, ['data' => 1200, 'help' => 'Per month.'])

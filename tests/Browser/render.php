@@ -26,6 +26,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\Forms;
 use TalesFromADev\ShadcnBundle\Form\Type\CardChoiceType;
 use TalesFromADev\ShadcnBundle\Form\Type\SwitchType;
+use TalesFromADev\ShadcnBundle\Form\Type\ToggleGroupType;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\FormRendererFactory;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
@@ -42,6 +43,7 @@ $fields = [
     'radios' => [ChoiceType::class, ['expanded' => true] + $choices],
     'checkboxes' => [ChoiceType::class, ['expanded' => true, 'multiple' => true] + $choices],
     'cards' => [CardChoiceType::class, ['choice_description' => ['One' => 'Description']] + $choices],
+    'toggles' => [ToggleGroupType::class, $choices],
     'checkbox' => [CheckboxType::class],
     'radio' => [RadioType::class],
     'switch' => [SwitchType::class],
@@ -67,6 +69,8 @@ $cases = [
     'collection-error' => [CollectionType::class, ['error_bubbling' => false, 'data' => ['valid']], 'Error message', ['valid']],
     'cards-on' => [CardChoiceType::class, ['data' => 1] + $choices],
     'cards-one-disabled' => [CardChoiceType::class, ['choice_attr' => ['One' => ['disabled' => true]]] + $choices],
+    'toggles-on' => [ToggleGroupType::class, ['data' => 1] + $choices],
+    'toggles-one-disabled' => [ToggleGroupType::class, ['choice_attr' => ['One' => ['disabled' => true]]] + $choices],
     'one-disabled-choice' => [ChoiceType::class, ['expanded' => true, 'choice_attr' => ['One' => ['disabled' => true]]] + $choices],
     'textarea-1-row' => [TextareaType::class, ['attr' => ['rows' => 1]]],
     'textarea-10-rows' => [TextareaType::class, ['attr' => ['rows' => 10]]],

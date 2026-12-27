@@ -23,7 +23,7 @@ The `all tests passed` job of the CI fails unless every other job succeeded: add
 
 ## Architecture
 
-Nearly everything lives in `templates/form/default.html.twig`. The bundle class is empty: it has no service or configuration. There are two custom form types. `SwitchType` is a `CheckboxType` child with its own `switch_widget` block. `CardChoiceType` is an always expanded `ChoiceType` child: it adds a `card_choice_entry` block prefix to its children, so `card_choice_entry_widget` renders the whole card.
+Nearly everything lives in `templates/form/default.html.twig`. The bundle class is empty: it has no service or configuration. There are three custom form types. `SwitchType` is a `CheckboxType` child with its own `switch_widget` block. `CardChoiceType` is an always expanded `ChoiceType` child: it adds a `card_choice_entry` block prefix to its children, so `card_choice_entry_widget` renders the whole card. `ToggleGroupType` works the same way with `toggle_group_entry`.
 
 The theme `{% use %}`s Symfony's `form_div_layout.html.twig` and overrides its blocks. Two kinds of blocks coexist:
 

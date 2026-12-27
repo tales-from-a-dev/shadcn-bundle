@@ -4,6 +4,7 @@ This bundle provides the following form types:
 
 * [CardChoiceType](#cardchoicetype)
 * [SwitchType](#switchtype)
+* [ToggleGroupType](#togglegrouptype)
 
 ## CardChoiceType
 
@@ -63,5 +64,33 @@ With Symfony 8.2 or higher, a choice without description displays its `choice_he
 $builder->add('newsletter', SwitchType::class, [
     'required' => false,
     'help' => 'Receive one email per month.',
+]);
+```
+
+## ToggleGroupType
+
+`ToggleGroupType` behaves like an expanded `ChoiceType` and displays its choices as a row of connected buttons, based on the [toggle group](https://ui.shadcn.com/docs/components/toggle-group). It suits a few short choices. It renders radio buttons, or checkboxes when the `multiple` option is `true`:
+
+```php
+$builder->add('period', ToggleGroupType::class, [
+    'choices' => [
+        'Day' => 'day',
+        'Week' => 'week',
+        'Month' => 'month',
+    ],
+]);
+```
+
+It accepts the options of `ChoiceType`, except that `expanded` is always `true` and that `choice_help` is not available, since a button has no room for it.
+
+To display icons, return their HTML from `choice_label` and give each choice an accessible name. `label_html` disables the escaping of the labels, so never use it with a text you do not trust:
+
+```php
+$builder->add('alignment', ToggleGroupType::class, [
+    'choices' => ['Left' => 'left', 'Right' => 'right'],
+    'choice_label' => fn (string $choice): string => $this->icons[$choice], // '<svg>...</svg>'
+    'choice_translation_domain' => false,
+    'choice_attr' => fn (string $choice, string $key): array => ['aria-label' => $key],
+    'label_html' => true,
 ]);
 ```

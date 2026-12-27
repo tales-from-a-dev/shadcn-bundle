@@ -105,6 +105,10 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
   * class_card_choice_content (label and description)
   * class_card_choice_label
   * class_card_choice_description
+* Toggle group
+  * class_toggle_group
+  * class_toggle_group_item
+  * class_toggle_group_input (hides the native control)
 * Select
   * class_select
   * class_select_multiple (added to class_select)

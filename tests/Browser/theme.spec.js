@@ -59,7 +59,7 @@ for (const name of ['text', 'textarea', 'select', 'multiple', 'radios', 'checkbo
     });
 }
 
-for (const name of ['text', 'radios', 'cards', 'checkbox', 'switch', 'range', 'date', 'interval']) {
+for (const name of ['text', 'radios', 'cards', 'toggles', 'checkbox', 'switch', 'range', 'date', 'interval']) {
     test(`${name} shows its label and message in the error color`, async ({ page }) => {
         const message = await style(field(page, `${name}-error`, '[role="alert"]'), 'color');
 
@@ -261,6 +261,56 @@ test('a click on the description of a card selects it', async ({ page }) => {
     await field(page, 'cards', '[data-slot="field-description"]').click();
 
     await expect(field(page, 'cards').first()).toBeChecked();
+});
+
+test('the buttons of a toggle group are connected', async ({ page }) => {
+    const items = field(page, 'toggles', '[data-slot="toggle-group-item"]');
+
+    const [first, second] = await boxes(items);
+
+    expect(second.left).toBeCloseTo(first.right, 1);
+    expect(second.top).toBe(first.top);
+    await expect(items.first()).toHaveCSS('border-top-width', '1px');
+    await expect(items.last()).toHaveCSS('border-left-width', '0px');
+});
+
+test('a selected toggle stands out, and shows its focus', async ({ page }) => {
+    const items = field(page, 'toggles-on', '[data-slot="toggle-group-item"]');
+    const other = await style(items.last(), 'backgroundColor');
+
+    await field(page, 'toggles-on').first().focus();
+    await page.keyboard.press('Shift');
+
+    await expect(items.first()).not.toHaveCSS('background-color', other);
+    expect(await style(items.first(), 'boxShadow')).toContain('3px');
+    expect(await style(items.last(), 'boxShadow')).not.toContain('3px');
+});
+
+test('an invalid toggle group has a red border and ring', async ({ page }) => {
+    const normal = await style(field(page, 'toggles', '[data-slot="toggle-group-item"]').first(), 'borderTopColor');
+
+    const borders = await styles(field(page, 'toggles-error', '[data-slot="toggle-group-item"]'), 'borderTopColor');
+    const shadow = await style(field(page, 'toggles-error', '[data-slot="toggle-group"]'), 'boxShadow');
+
+    expect(borders).toHaveLength(2);
+    expect(borders).not.toContain(normal);
+    expect(shadow).toContain('3px');
+});
+
+test('only the disabled toggle looks disabled', async ({ page }) => {
+    const opacities = await styles(field(page, 'toggles-one-disabled', '[data-slot="toggle-group-item"]'), 'opacity');
+
+    expect(opacities).toEqual(['0.5', '1']);
+});
+
+test('toggles are selected with a click or the arrow keys', async ({ page }) => {
+    const inputs = field(page, 'toggles');
+
+    await field(page, 'toggles', '[data-slot="toggle-group-item"]').first().click();
+    await expect(inputs.first()).toBeChecked();
+    await page.keyboard.press('ArrowRight');
+
+    await expect(inputs.last()).toBeChecked();
 });
 
 for (const [name, labels] of Object.entries({ date: ['Month', 'Day', 'Year'], time: ['Hour', 'Minute', 'Second'], week: ['Year', 'Week'] })) {

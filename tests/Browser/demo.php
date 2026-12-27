@@ -14,7 +14,7 @@ Locale::setDefault('en');
 $errors = [
     'This value should not be blank.' => ['name', 'bio', 'seats', 'budget', 'discount', 'start', 'interests'],
     'This value is not a valid email address.' => ['email'],
-    'The selected choice is invalid.' => ['plan', 'support', 'billing', 'channels', 'color'],
+    'The selected choice is invalid.' => ['plan', 'support', 'billing', 'period', 'channels', 'color'],
     'This value should be greater than 50.' => ['volume'],
     'Please select a file.' => ['avatar'],
     'Please enter a valid date.' => ['birthday', 'meeting', 'week'],
