@@ -123,4 +123,41 @@ final class DateTimeLayoutTest extends AbstractShadcnLayoutTestCase
         $this->assertClasses($html, '/div/div[./input[@id="name_years"]]', ['flex-1', 'w-auto'], ['w-full']);
         $this->assertClasses($html, '/div/div[./span/input]', ['w-full'], ['flex-1']);
     }
+
+    /**
+     * @param class-string $type
+     * @param list<string> $labels
+     */
+    #[DataProvider('provideControlLabels')]
+    public function testControlsHaveAnAccessibleName(string $type, string $widget, array $labels): void
+    {
+        $form = $this->factory->createNamed('name', $type, null, ['widget' => $widget]);
+
+        $html = $this->renderWidget($form->createView());
+
+        foreach ($labels as $label) {
+            $this->assertMatchesXpath($html, \sprintf('//*[self::select or self::input][@aria-label="[trans]%s[/trans]"]', $label));
+        }
+        $this->assertMatchesXpath($html, \sprintf('/div[count(.//*[@aria-label])=%d]', \count($labels)));
+    }
+
+    public static function provideControlLabels(): iterable
+    {
+        foreach (['choice', 'text'] as $widget) {
+            yield 'date '.$widget => [DateType::class, $widget, ['Year', 'Month', 'Day']];
+            yield 'time '.$widget => [TimeType::class, $widget, ['Hour', 'Minute']];
+            yield 'week '.$widget => [WeekType::class, $widget, ['Year', 'Week']];
+        }
+        yield 'datetime' => [DateTimeType::class, 'choice', ['Year', 'Month', 'Day', 'Hour', 'Minute']];
+    }
+
+    public function testAccessibleNameIsEscapedOnce(): void
+    {
+        $view = $this->factory->createNamed('name', DateType::class, null, ['widget' => 'choice'])->createView();
+        $view['month']->vars['label'] = 'Month & "more"';
+
+        $html = $this->renderWidget($view);
+
+        $this->assertStringContainsString('aria-label="[trans]Month &amp; &quot;more&quot;[/trans]"', $html);
+    }
 }

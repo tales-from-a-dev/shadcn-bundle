@@ -240,4 +240,22 @@ final class RowLayoutTest extends AbstractShadcnLayoutTestCase
 
         $this->assertMatchesXpath($html, '/div[contains(@data-prototype, "name___name__")][contains(@data-prototype, \'data-slot="field"\')]');
     }
+
+    public function testRowKeepsTheDescriptionOfTheUser(): void
+    {
+        $form = $this->createInvalidForm(TextType::class, ['help' => 'Help text', 'attr' => ['aria-describedby' => 'custom']]);
+
+        $html = $this->renderRow($form->createView());
+
+        $this->assertMatchesXpath($html, '/div/input[@aria-describedby="custom name_help name_errors"]');
+    }
+
+    public function testCompoundRowKeepsTheDescriptionOfTheUser(): void
+    {
+        $form = $this->factory->createNamed('name', DateType::class, null, ['widget' => 'choice', 'help' => 'Help text', 'attr' => ['aria-describedby' => 'custom']]);
+
+        $html = $this->renderRow($form->createView());
+
+        $this->assertMatchesXpath($html, '/fieldset[@aria-describedby="custom name_help"]/div[@id="name"][not(@aria-describedby)]');
+    }
 }

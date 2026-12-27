@@ -228,6 +228,17 @@ test('only the label of the disabled choice looks disabled', async ({ page }) =>
     expect(opacities).toEqual(['0.5', '1']);
 });
 
+for (const [name, labels] of Object.entries({ date: ['Month', 'Day', 'Year'], time: ['Hour', 'Minute', 'Second'], week: ['Year', 'Week'] })) {
+    test(`every control of ${name} has an accessible name`, async ({ page }) => {
+        const names = field(page, name);
+
+        await expect(names).toHaveCount(labels.length);
+        for (const [index, label] of labels.entries()) {
+            await expect(names.nth(index)).toHaveAccessibleName(label);
+        }
+    });
+}
+
 for (const name of ['text', 'date-single', 'select', 'textarea']) {
     test(`${name} draws its native parts for the current theme`, async ({ page, theme }) => {
         await expect(field(page, name)).toHaveCSS('color-scheme', theme === 'dark' ? 'dark' : 'normal');

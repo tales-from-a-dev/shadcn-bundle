@@ -53,7 +53,7 @@
         {%- for child in form -%}
             <div data-slot="field" data-orientation="horizontal"{% if not valid %} data-invalid="true"{% endif %}{% if child.vars.disabled or child.vars.attr.disabled|default(false) %} data-disabled="true"{% endif %} class="{{ block('class_row_horizontal')|tailwind_merge }}">
                 {%- if child.vars.help is not empty -%}
-                    {{- form_widget(child, {valid: valid, attr: {'aria-describedby': child.vars.id ~ '_help'}}) -}}
+                    {{- form_widget(child, {valid: valid, attr: {'aria-describedby': (child.vars.attr['aria-describedby']|default('') ~ ' ' ~ child.vars.id ~ '_help')|trim}}) -}}
                     <div data-slot="field-content" class="{{ block('class_row_content')|tailwind_merge }}">
                         {{- form_label(child, null, {translation_domain: choice_translation_domain, required: false}) -}}
                         {{- form_help(child) -}}
@@ -124,9 +124,9 @@
         {%- set attr = attr|merge({class: (block('class_date_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
         <div {{ block('widget_container_attributes') }}>
             {{- date_pattern|replace({
-                '{{ year }}': form_widget(form.year, {valid: valid}),
-                '{{ month }}': form_widget(form.month, {valid: valid}),
-                '{{ day }}': form_widget(form.day, {valid: valid}),
+                '{{ year }}': form_widget(form.year, {valid: valid, label_as_attr: true}),
+                '{{ month }}': form_widget(form.month, {valid: valid, label_as_attr: true}),
+                '{{ day }}': form_widget(form.day, {valid: valid, label_as_attr: true}),
             })|raw -}}
         </div>
     {%- endif -%}
@@ -138,14 +138,14 @@
     {%- else -%}
         {%- set attr = attr|merge({class: (block('class_date_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
         <div {{ block('widget_container_attributes') }}>
-            {{- form_widget(form.hour, {valid: valid}) -}}
+            {{- form_widget(form.hour, {valid: valid, label_as_attr: true}) -}}
             {%- if with_minutes -%}
                 <span class="{{ block('class_time_separator')|tailwind_merge }}">:</span>
-                {{- form_widget(form.minute, {valid: valid}) -}}
+                {{- form_widget(form.minute, {valid: valid, label_as_attr: true}) -}}
             {%- endif -%}
             {%- if with_seconds -%}
                 <span class="{{ block('class_time_separator')|tailwind_merge }}">:</span>
-                {{- form_widget(form.second, {valid: valid}) -}}
+                {{- form_widget(form.second, {valid: valid, label_as_attr: true}) -}}
             {%- endif -%}
         </div>
     {%- endif -%}
@@ -184,9 +184,9 @@
     {%- else -%}
         {%- set attr = attr|merge({class: (block('class_date_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
         <div {{ block('widget_container_attributes') }}>
-            {{- form_widget(form.year, {valid: valid}) -}}
+            {{- form_widget(form.year, {valid: valid, label_as_attr: true}) -}}
             <span class="{{ block('class_week_separator')|tailwind_merge }}">-</span>
-            {{- form_widget(form.week, {valid: valid}) -}}
+            {{- form_widget(form.week, {valid: valid, label_as_attr: true}) -}}
         </div>
     {%- endif -%}
 {%- endblock week_widget -%}
@@ -242,7 +242,7 @@
 {%- block form_row -%}
     {%- set orientation = orientation|default('vertical') -%}
     {%- set invalid = compound ? errors|length > 0 : not valid -%}
-    {%- set describedby = [] -%}
+    {%- set describedby = attr['aria-describedby'] is defined ? [attr['aria-describedby']] : [] -%}
     {%- if help is not empty -%}
         {%- set describedby = describedby|merge([id ~ '_help']) -%}
     {%- endif -%}
@@ -267,7 +267,7 @@
     {%- if compound -%}
         <fieldset{% with {attr: aria_attr|merge(row_attr)} %}{{ block('attributes') }}{% endwith %}>
             {{- form_label(form, null, {element: 'legend', legend_variant: single_value ? 'label' : 'legend'}) -}}
-            {{- form_widget(form) -}}
+            {{- form_widget(form, {attr: {'aria-describedby': false}}) -}}
             {{- form_help(form) -}}
             {{- form_errors(form) -}}
         </fieldset>
@@ -303,6 +303,10 @@
 {%- block widget_attributes -%}
     {%- if not valid and type|default('') != 'hidden' -%}
         {%- set attr = {'aria-invalid': 'true'}|merge(attr) -%}
+    {%- endif -%}
+    {%- if label_as_attr|default(false) -%}
+        {%- set aria_label -%}{{- block('form_label_content') -}}{%- endset -%}
+        {%- set attr = {'aria-label': aria_label}|merge(attr) -%}
     {%- endif -%}
     {{- parent() -}}
 {%- endblock widget_attributes -%}
