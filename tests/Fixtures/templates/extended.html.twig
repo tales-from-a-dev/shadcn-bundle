@@ -1,0 +1,9 @@
+{% use 'default.html.twig' %}
+
+{% block class_input_text -%}
+    {{ parent() }} h-12
+{%- endblock %}
+
+{% block icon_select -%}
+    <i class="{{ block('class_select_icon') }}"></i>
+{%- endblock %}

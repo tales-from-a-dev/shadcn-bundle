@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TalesFromADev\ShadcnBundle\Tests;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\HttpKernel\KernelInterface;
+use TalesFromADev\ShadcnBundle\Tests\Fixtures\TestKernel;
+
+final class BundleTest extends KernelTestCase
+{
+    private const THEME = '@TalesFromADevShadcn/form/default.html.twig';
+
+    /**
+     * @param list<string> $formThemes
+     */
+    #[DataProvider('provideFormThemes')]
+    public function testRenderWithConfiguredThemes(array $formThemes, string $expectedClasses): void
+    {
+        self::bootKernel(['form_themes' => $formThemes]);
+        $container = self::getContainer();
+        $form = $container->get('test.form.factory')->createNamed('name', TextType::class, null, ['attr' => ['class' => 'w-40']]);
+
+        $html = $container->get('twig')->createTemplate('{{ form_widget(form) }}')->render(['form' => $form->createView()]);
+
+        $this->assertStringContainsString($expectedClasses, $html);
+        $this->assertStringContainsString('w-40', $html);
+        $this->assertStringNotContainsString('w-full', $html);
+    }
+
+    public static function provideFormThemes(): iterable
+    {
+        yield 'bundle theme' => [[self::THEME], 'class="h-8 min-w-0 rounded-lg'];
+        yield 'block overridden for all forms' => [[self::THEME, 'custom.html.twig'], 'class="custom-input h-12 w-40"'];
+    }
+
+    /**
+     * @param array{form_themes?: list<string>} $options
+     */
+    protected static function createKernel(array $options = []): KernelInterface
+    {
+        return new TestKernel($options['form_themes'] ?? []);
+    }
+}
