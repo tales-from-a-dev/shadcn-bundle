@@ -40,7 +40,7 @@ final class TestKernel extends Kernel
 
     public function getCacheDir(): string
     {
-        return \sprintf('%s/shadcn-bundle/%s/cache', sys_get_temp_dir(), hash('xxh128', serialize([self::VERSION, $this->formThemes])));
+        return \sprintf('%s/shadcn-bundle/%s/cache', sys_get_temp_dir(), hash('xxh128', serialize([__DIR__, self::VERSION, $this->formThemes])));
     }
 
     public function getLogDir(): string
