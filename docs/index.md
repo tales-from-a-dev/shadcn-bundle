@@ -12,9 +12,11 @@ The theme uses the CSS variables of shadcn/ui (`--primary`, `--input`, `--ring`,
 composer require tales-from-a-dev/shadcn-bundle
 ```
 
+Symfony Flex asks whether to execute the contrib recipes of this bundle and of `tales-from-a-dev/twig-tailwind-extra`. If you accept them, it does the next three steps for you and you only have to [build your CSS](#build-your-css). If you refuse them, install with `--no-interaction` or do not use Flex, follow all the steps.
+
 ### Register the bundles
 
-Symfony Flex does this automatically if you accept the contrib recipe of `tales-from-a-dev/twig-tailwind-extra`. If you refuse it, install with `--no-interaction` or do not use Flex, add the missing lines to `config/bundles.php`:
+Add the following lines to `config/bundles.php`:
 
 ```php
 // config/bundles.php
@@ -38,6 +40,8 @@ Tailwind CSS does not scan the `vendor` directory. Add the templates of the bund
 @source "../../vendor/tales-from-a-dev/shadcn-bundle/templates/**/*.html.twig";
 ```
 
+If your project has no `assets/styles/app.css` file, Symfony Flex displays this line instead of adding it. Copy it to your own CSS file and adapt the path.
+
 ### Configure Twig
 
 Add the form theme to your Twig configuration:
@@ -51,7 +55,9 @@ twig:
         - '@TalesFromADevShadcn/form/default.html.twig'
 ```
 
-Then build your CSS, for example with `php bin/console tailwind:build` if you use the [Tailwind bundle](https://symfony.com/bundles/TailwindBundle/current/index.html).
+### Build your CSS
+
+Build your CSS, for example with `php bin/console tailwind:build` if you use the [Tailwind bundle](https://symfony.com/bundles/TailwindBundle/current/index.html).
 
 ## Usage
 
