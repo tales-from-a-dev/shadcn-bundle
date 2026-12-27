@@ -1,3 +1,4 @@
+[![Tests](https://img.shields.io/github/actions/workflow/status/tales-from-a-dev/shadcn-bundle/ci.yml?label=tests&style=for-the-badge)](https://github.com/tales-from-a-dev/shadcn-bundle/actions/workflows/ci.yml)
 ![PHP Version](https://img.shields.io/badge/php->=8.1-4f5b93.svg?style=for-the-badge)
 ![Symfony Version](https://img.shields.io/badge/symfony->=6.4-000.svg?style=for-the-badge)
 ![Tailwind Version](https://img.shields.io/badge/tailwind->=4.0-00bcff.svg?style=for-the-badge)
