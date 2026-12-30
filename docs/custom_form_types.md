@@ -27,7 +27,7 @@ class OrderType extends AbstractType
                     'Standard' => 'standard',
                     'Express' => 'express',
                 ],
-                'choice_description' => [
+                'choice_help' => [
                     'Standard' => 'Delivered in 3 to 5 days',
                     'Express' => 'Delivered tomorrow',
                 ],
@@ -38,23 +38,23 @@ class OrderType extends AbstractType
 }
 ```
 
-It accepts the options of `ChoiceType`, except that `expanded` is always `true`, and the following one:
+It accepts the options of `ChoiceType`, except that `expanded` is always `true`.
 
-### `choice_description`
+### `choice_help`
 
-**type**: `array`, `callable` or `null` **default**: `null`
+**type**: `array`, `callable`, `string`, `PropertyPath` or `null` **default**: `null`
 
-The text displayed under the label of each choice. It is translated like the label. Use an array with the same keys as `choices`, or a callable that returns the description, or `null` for none:
+The text displayed under the label of each choice. It is translated like the label, and `help_html` applies to it. Use an array with the same keys as `choices`, a property path, or a callable that returns the text, or `null` for none:
 
 ```php
 $builder->add('plan', CardChoiceType::class, [
     'choices' => $plans,
     'choice_label' => 'name',
-    'choice_description' => fn (Plan $plan, int|string $key, string $value): ?string => $plan->getDescription(),
+    'choice_help' => fn (Plan $plan, int|string $key, string $value): ?string => $plan->getDescription(),
 ]);
 ```
 
-With Symfony 8.2 or higher, a choice without description displays its `choice_help` instead.
+This is the `choice_help` option added to `ChoiceType` in Symfony 8.2. `CardChoiceType` also provides it on lower versions, without the `ChoiceList::help()` wrapper.
 
 ## SwitchType
 

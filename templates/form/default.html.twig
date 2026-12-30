@@ -119,13 +119,9 @@
                     {{- block('form_label_content') -}}
                 </span>
             {%- endif -%}
-            {%- if description is not empty or help is not empty -%}
+            {%- if help is not empty -%}
                 <span data-slot="field-description" class="{{ block('class_card_choice_description')|tailwind_merge }}">
-                    {%- if description is not empty -%}
-                        {{- translation_domain is same as(false) ? description : description|trans({}, translation_domain) -}}
-                    {%- else -%}
-                        {{- block('form_help_content') -}}
-                    {%- endif -%}
+                    {{- block('form_help_content') -}}
                 </span>
             {%- endif -%}
         </span>
