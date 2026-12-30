@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace TalesFromADev\ShadcnBundle\Tests\FormLayout;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Component\Form\ChoiceList\Factory\Cache\ChoiceHelp;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use Symfony\Component\PropertyAccess\PropertyPath;
+use Symfony\Component\Translation\TranslatableMessage;
 use TalesFromADev\ShadcnBundle\Form\Type\CardChoiceType;
 use TalesFromADev\ShadcnBundle\Tests\AbstractShadcnLayoutTestCase;
+
+use function Symfony\Component\Translation\t;
 
 final class CardChoiceLayoutTest extends AbstractShadcnLayoutTestCase
 {
@@ -21,7 +24,7 @@ final class CardChoiceLayoutTest extends AbstractShadcnLayoutTestCase
         $form = $this->factory->createNamed('name', CardChoiceType::class, $multiple ? ['&a'] : '&a', [
             'choices' => self::CHOICES,
             'multiple' => $multiple,
-            'choice_description' => ['Choice&A' => 'Description&A'],
+            'choice_help' => ['Choice&A' => 'Help&A'],
         ]);
 
         $html = $this->renderWidget($form->createView());
@@ -32,7 +35,7 @@ final class CardChoiceLayoutTest extends AbstractShadcnLayoutTestCase
                     ./label[@for="name_0"][not(@data-invalid)][not(@data-disabled)]
                         [./span[@data-slot="field-content"]
                             [./span[@data-slot="field-title"][.="[trans]Choice&A[/trans]"]]
-                            [./span[@data-slot="field-description"][.="[trans]Description&A[/trans]"]]
+                            [./span[@data-slot="field-description"][.="[trans]Help&A[/trans]"]]
                         ]
                         [./span[@data-slot="%s"]/input[@type="%s"][@id="name_0"][@value="&a"][@checked="checked"]]
                 ]
@@ -88,46 +91,75 @@ final class CardChoiceLayoutTest extends AbstractShadcnLayoutTestCase
         $this->assertClasses($html, '/div', ['grid', 'gap-6', 'sm:grid-cols-2'], ['gap-3']);
     }
 
-    public function testDescriptionCallable(): void
+    #[DataProvider('provideChoiceHelp')]
+    public function testChoiceHelp(string|PropertyPath|callable $choiceHelp, string $expected): void
     {
+        $choice = new class {
+            public string $name = 'Name&A';
+            public string $description = 'Help&A';
+        };
         $form = $this->factory->createNamed('name', CardChoiceType::class, null, [
-            'choices' => ['Group' => self::CHOICES],
-            'choice_description' => static fn (string $choice, string $key, string $value): string => implode('|', [$choice, $key, $value]),
+            'choices' => ['Group' => ['Choice&A' => $choice]],
+            'choice_label' => 'name',
+            'choice_help' => $choiceHelp,
         ]);
 
         $html = $this->renderWidget($form->createView());
 
-        $this->assertMatchesXpath($html, '/div[count(.//span[@data-slot="field-description"])=2]/label[1]//span[@data-slot="field-description"][.="[trans]&a|Choice&A|&a[/trans]"]');
+        $this->assertMatchesXpath($html, \sprintf('/div/label//span[@data-slot="field-description"][.="[trans]%s[/trans]"]', $expected));
     }
 
-    public function testChoiceHelpIsTheDefaultDescription(): void
+    public static function provideChoiceHelp(): iterable
     {
-        if (!class_exists(ChoiceHelp::class)) {
-            $this->markTestSkipped('The "choice_help" option requires symfony/form 8.2 or higher.');
-        }
+        yield 'property path' => ['description', 'Help&A'];
+        yield 'property path object' => [new PropertyPath('description'), 'Help&A'];
+        yield 'callable' => [static fn (object $choice, string $key, string $value): string => implode('|', [$choice->name, $key, $value]), 'Name&A|Choice&A|0'];
+    }
 
+    public function testChoiceHelpWithHtml(): void
+    {
         $form = $this->factory->createNamed('name', CardChoiceType::class, null, [
             'choices' => self::CHOICES,
-            'choice_help' => ['Choice&A' => 'Help&A', 'Choice&B' => 'Help&B'],
-            'choice_description' => ['Choice&A' => 'Description&A'],
+            'choice_help' => ['Choice&A' => '<b>Help</b>'],
+            'help_html' => true,
         ]);
 
         $html = $this->renderWidget($form->createView());
 
-        $this->assertMatchesXpath($html,
-            '/div
-                [./label[1]//span[@data-slot="field-description"][.="[trans]Description&A[/trans]"]]
-                [./label[2]//span[@data-slot="field-description"][.="[trans]Help&B[/trans]"]]
-            '
-        );
+        $this->assertMatchesXpath($html, '/div/label[1]//span[@data-slot="field-description"]/b[.="Help"]');
     }
 
-    public function testPlaceholderHasNoDescription(): void
+    public function testChoiceHelpIsEscaped(): void
+    {
+        $form = $this->factory->createNamed('name', CardChoiceType::class, null, [
+            'choices' => self::CHOICES,
+            'choice_help' => ['Choice&A' => '<b>Help</b>'],
+        ]);
+
+        $html = $this->renderWidget($form->createView());
+
+        $this->assertMatchesXpath($html, '/div/label[1]//span[@data-slot="field-description"][not(./b)][.="[trans]<b>Help</b>[/trans]"]');
+    }
+
+    public function testTranslatableChoiceHelpWithHelpTranslationParameters(): void
+    {
+        $form = $this->factory->createNamed('name', CardChoiceType::class, null, [
+            'choices' => self::CHOICES,
+            'choice_help' => static fn (): TranslatableMessage => t('Help&A'),
+            'help_translation_parameters' => ['%name%' => 'Name'],
+        ]);
+
+        $html = $this->renderWidget($form->createView());
+
+        $this->assertMatchesXpath($html, '/div[count(.//span[@data-slot="field-description"][.="[trans]Help&A[/trans]"])=2]');
+    }
+
+    public function testPlaceholderHasNoHelp(): void
     {
         $form = $this->factory->createNamed('name', CardChoiceType::class, null, [
             'choices' => self::CHOICES,
             'required' => false,
-            'choice_description' => static fn (): string => 'Description',
+            'choice_help' => static fn (): string => 'Help',
         ]);
 
         $html = $this->renderWidget($form->createView());

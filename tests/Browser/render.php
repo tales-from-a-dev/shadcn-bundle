@@ -43,7 +43,7 @@ $fields = [
     'multiple' => [ChoiceType::class, ['multiple' => true] + $choices],
     'radios' => [ChoiceType::class, ['expanded' => true] + $choices],
     'checkboxes' => [ChoiceType::class, ['expanded' => true, 'multiple' => true] + $choices],
-    'cards' => [CardChoiceType::class, ['choice_description' => ['One' => 'Description']] + $choices],
+    'cards' => [CardChoiceType::class, ['choice_help' => ['One' => 'Description']] + $choices],
     'toggles' => [ToggleGroupType::class, $choices],
     'checkbox' => [CheckboxType::class],
     'radio' => [RadioType::class],

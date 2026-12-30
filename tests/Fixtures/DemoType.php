@@ -56,7 +56,7 @@ final class DemoType extends AbstractType
             ->add('plan', ChoiceType::class, ['choices' => self::PLANS, 'help' => 'You can change it at any time.'])
             ->add('support', CardChoiceType::class, [
                 'choices' => ['Community' => 'community', 'Priority' => 'priority'],
-                'choice_description' => ['Community' => 'Answers from other users.', 'Priority' => 'A reply within one day.'],
+                'choice_help' => ['Community' => 'Answers from other users.', 'Priority' => 'A reply within one day.'],
                 'placeholder' => false,
                 'data' => 'priority',
                 'attr' => ['class' => 'sm:grid-cols-2'],
