@@ -74,8 +74,12 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
 * Layout
   * class_field_group
   * class_row
-  * class_row_horizontal (checkboxes, radios and switches)
-  * class_row_content (label, help and errors of a horizontal row)
+  * class_row_checkbox (checkboxes, radios and switches)
+  * class_row_checkbox_content (label, help and errors)
+  * class_row_horizontal (`horizontal` [row orientation](row_orientation.md))
+  * class_row_horizontal_content (label, help and errors)
+  * class_row_responsive (`responsive` [row orientation](row_orientation.md))
+  * class_row_responsive_content (label, help and errors)
   * class_row_fieldset (compound fields)
   * class_row_fieldset_single (added to class_row_fieldset for dates and expanded choices)
   * class_row_button

@@ -2,7 +2,7 @@
 
 This file provides guidance to coding agents when working with code in this repository.
 
-Symfony bundle providing a Twig form theme for shadcn/ui (Nova style) and Tailwind CSS 4.
+Symfony bundle providing a Twig form theme for shadcn/ui (Nova style) and Tailwind CSS 4.1+.
 
 ## Commands
 
@@ -23,7 +23,7 @@ The `all tests passed` job of the CI fails unless every other job succeeded: add
 
 ## Architecture
 
-Nearly everything lives in `templates/form/default.html.twig`. The bundle class only registers `AddonTypeExtension`, which adds the `addon_*` options to the text and number inputs. It has no configuration. There are three custom form types. `SwitchType` is a `CheckboxType` child with its own `switch_widget` block. `CardChoiceType` is an always expanded `ChoiceType` child: it adds a `card_choice_entry` block prefix to its children, so `card_choice_entry_widget` renders the whole card. `ToggleGroupType` works the same way with `toggle_group_entry`.
+Nearly everything lives in `templates/form/default.html.twig`. The bundle class only registers two form type extensions: `AddonTypeExtension` adds the `addon_*` options to the text and number inputs, and `RowOrientationTypeExtension` adds `row_orientation` to every field. It has no configuration. There are three custom form types. `SwitchType` is a `CheckboxType` child with its own `switch_widget` block. `CardChoiceType` is an always expanded `ChoiceType` child: it adds a `card_choice_entry` block prefix to its children, so `card_choice_entry_widget` renders the whole card. `ToggleGroupType` works the same way with `toggle_group_entry`.
 
 The theme `{% use %}`s Symfony's `form_div_layout.html.twig` and overrides its blocks. Two kinds of blocks coexist:
 
@@ -34,7 +34,8 @@ Mechanics to know before editing the theme:
 
 - Classes are combined as `(block('class_x') ~ ' ' ~ attr.class|default(''))|tailwind_merge`. The last class wins a conflict, so user classes go last.
 - There are no `class_*_error` or `class_*_disabled` blocks. `widget_attributes` adds `aria-invalid="true"` when `valid` is false, and the `aria-invalid:` and `disabled:` variants do the rest. Compound widgets pass their `valid` variable down to their children.
-- `form_row` does not delegate to the parent block, because the parent differs between Symfony 6.4 and 8. It renders a `<fieldset>` with a `<legend>` for compound fields and a `<div>` for the others. `checkbox_row` only switches it to the horizontal orientation.
+- `form_row` does not delegate to the parent block, because the parent differs between Symfony 6.4 and 8. It renders a `<fieldset>` with a `<legend>` for compound fields and a `<div>` for the others. `checkbox_row` only sets `widget_first`, which puts the control before the label.
+- `row_orientation` is inherited through the view variables and puts the label beside the control, except when `widget_first` is set. The label takes half of the row and the control keeps `w-full`, so that a width in the user classes still wins.
 - An error on a sub-form or a collection must not color its valid children: `class_row_fieldset` colors the legend only, and `class_row_fieldset_single` colors the whole field for dates and expanded choices.
 - The selects of dates, times and weeks have no visible label: `label_as_attr` makes `widget_attributes` print it as `aria-label`.
 - `form_widget_simple` delegates to `input_group_widget` when the field has an addon, which calls it back with `input_group` set to render the control. For these inputs, `money_widget` and `percent_widget`, the user classes go on the group, which draws the border, and not on the input.
@@ -53,4 +54,4 @@ npm test
 npm test -- -g "switch"
 ```
 
-`npm run screenshots`, in the same directory, regenerates the images of `docs/screenshots/` from `DemoType`, with the errors listed in `demo.php`. It needs Firefox (`npx playwright install firefox`). Run it after a visible change of the theme. CI does not compare the images, but it does build the page.
+`npm run screenshots`, in the same directory, regenerates the images of `docs/screenshots/` from `DemoType` and `ResponsiveDemoType`, with the errors listed in `demo.php`. It needs Firefox (`npx playwright install firefox`). Run it after a visible change of the theme. CI does not compare the images, but it does build the page.
