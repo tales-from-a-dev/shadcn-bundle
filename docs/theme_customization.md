@@ -132,9 +132,19 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
   * class_time_separator
   * class_week_separator (defaults to class_time_separator)
 * Button
-  * class_button_base (shared by class_button and class_submit)
-  * class_button (button and reset)
-  * class_submit
+  * class_button_base (shared by all the buttons)
+  * class_button (button and reset, extends class_button_base and class_button_outline)
+  * class_submit (extends class_button_base and class_button_default)
+  * class_button_default ([`button_variant`](buttons.md#button_variant) option, added to class_button_base)
+  * class_button_outline
+  * class_button_secondary
+  * class_button_ghost
+  * class_button_destructive
+  * class_button_link
+  * class_button_size_xs ([`button_size`](buttons.md#button_size) option, added to the variant)
+  * class_button_size_sm
+  * class_button_size_lg
+  * class_button_size_icon
 * Help and errors
   * class_help
   * class_error

@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use TalesFromADev\ShadcnBundle\Form\Extension\AddonTypeExtension;
+use TalesFromADev\ShadcnBundle\Form\Extension\ButtonVariantTypeExtension;
 use TalesFromADev\ShadcnBundle\Form\Extension\RowOrientationTypeExtension;
 
 final class TalesFromADevShadcnBundle extends AbstractBundle
@@ -19,6 +20,8 @@ final class TalesFromADevShadcnBundle extends AbstractBundle
     {
         $container->services()
             ->set('tales_from_a_dev_shadcn.form.type_extension.addon', AddonTypeExtension::class)
+                ->tag('form.type_extension')
+            ->set('tales_from_a_dev_shadcn.form.type_extension.button_variant', ButtonVariantTypeExtension::class)
                 ->tag('form.type_extension')
             ->set('tales_from_a_dev_shadcn.form.type_extension.row_orientation', RowOrientationTypeExtension::class)
                 ->tag('form.type_extension')

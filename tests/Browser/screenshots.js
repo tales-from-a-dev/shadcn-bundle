@@ -9,6 +9,7 @@ const screenshots = [
     { file: 'responsive.png', page: 'demo_responsive.html', colorScheme: 'light' },
     { file: 'responsive_dark.png', page: 'demo_responsive.html', colorScheme: 'dark' },
     { file: 'responsive_narrow.png', page: 'demo_responsive.html', colorScheme: 'light', width: 384 },
+    { file: 'buttons.png', page: 'demo_buttons.html', colorScheme: 'light' },
 ];
 
 const browser = await firefox.launch();
