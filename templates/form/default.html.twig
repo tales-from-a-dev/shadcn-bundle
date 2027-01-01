@@ -239,6 +239,19 @@
     {%- endif -%}
 {%- endblock dateinterval_widget -%}
 
+{%- block bounds_widget -%}
+    {%- set attr = attr|merge({class: (block('class_bounds_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    {%- set child_vars = errors|length > 0 ? {valid: false, row_orientation: 'vertical'} : {row_orientation: 'vertical'} -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- if form is rootform -%}
+            {{- form_errors(form) -}}
+        {%- endif -%}
+        {%- for child in form|filter(child => not child.rendered) -%}
+            {{- form_row(child, child_vars|merge({row_attr: child.vars.row_attr|merge({class: block('class_bounds_row') ~ ' ' ~ child.vars.row_attr.class|default('')})})) -}}
+        {%- endfor -%}
+    </div>
+{%- endblock bounds_widget -%}
+
 {%- block week_widget -%}
     {%- if widget == 'single_text' -%}
         {{- block('form_widget_simple') -}}
@@ -312,7 +325,7 @@
 
 {%- block form_errors -%}
     {%- if errors|length > 0 -%}
-        {%- set single_value = expanded is defined or widget is defined -%}
+        {%- set single_value = expanded is defined or widget is defined or 'bounds' in block_prefixes -%}
         {%- if compound and not single_value and form is rootform -%}
             <div id="{{ id }}_errors" role="alert" data-slot="alert" class="{{ block('class_alert')|tailwind_merge }}">
                 {{- block('icon_alert') -}}
@@ -354,7 +367,7 @@
     {%- endif -%}
     {%- set aria_attr = describedby is empty ? {} : {'aria-describedby': describedby|join(' ')} -%}
     {%- if compound -%}
-        {%- set single_value = expanded is defined or widget is defined -%}
+        {%- set single_value = expanded is defined or widget is defined or 'bounds' in block_prefixes -%}
         {%- set row_class = block('class_row_fieldset') ~ ' ' ~ (single_value ? block('class_row_fieldset_single')) -%}
     {%- elseif label_first -%}
         {%- set row_class = orientation == 'responsive' ? block('class_row_responsive') : block('class_row_horizontal') -%}
@@ -642,6 +655,14 @@
 {%- block class_dateinterval_row -%}
     w-auto min-w-20 flex-1
 {%- endblock class_dateinterval_row -%}
+
+{%- block class_bounds_group -%}
+    flex w-full flex-wrap gap-4 *:data-[slot=field-error]:w-full
+{%- endblock class_bounds_group -%}
+
+{%- block class_bounds_row -%}
+    w-auto min-w-40 flex-1 has-[>input[type=datetime-local]]:min-w-60 data-[slot=field-set]:min-w-full md:has-[>input[type=datetime-local]]:min-w-54
+{%- endblock class_bounds_row -%}
 
 {%- block class_time_separator -%}
     text-sm text-muted-foreground

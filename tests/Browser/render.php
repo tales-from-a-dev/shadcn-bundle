@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Symfony\Component\Form\Extension\Core\Type\BoundsType;
 use Symfony\Component\Form\Extension\Core\Type\ButtonType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -62,11 +63,14 @@ $fields = [
     'datetime' => [DateTimeType::class, ['widget' => 'choice']],
     'interval' => [DateIntervalType::class, ['widget' => 'integer']],
     'week' => [WeekType::class, ['widget' => 'choice']],
+    'bounds' => [BoundsType::class, ['type' => MoneyType::class]],
     'button' => [ButtonType::class],
     'submit' => [SubmitType::class],
 ];
 
 $cases = [
+    'bounds-datetimes' => [BoundsType::class, ['type' => DateTimeType::class]],
+    'bounds-dates' => [BoundsType::class, ['type' => DateType::class, 'options' => ['widget' => 'choice']]],
     'date-single' => [DateType::class],
     'interval-invert' => [DateIntervalType::class, ['widget' => 'integer', 'with_invert' => true]],
     'help-html' => [TextType::class, ['help' => '<ul><li>Help</li></ul>', 'help_html' => true]],
@@ -132,6 +136,10 @@ $html .= sprintf('<div data-case="group">%s</div>', $renderer->searchAndRenderBl
 
 $flow = $factory->createNamed('flow', FlowDemoType::class, ['step' => 'second'])->getStepForm();
 $html .= sprintf('<div data-case="flow">%s</div>', $renderer->searchAndRenderBlock($flow->createView(), 'widget'));
+
+$form = $factory->createNamed('bounds-root', BoundsType::class);
+$form->addError(new FormError('Error message'));
+$html .= sprintf('<div data-case="bounds-root">%s</div>', $renderer->searchAndRenderBlock($form->createView(), 'widget'));
 
 foreach (['form-error' => ['Error message'], 'form-errors' => ['First message', str_repeat('message', 100)]] as $name => $messages) {
     $form = $factory->createNamedBuilder($name)->add('text', TextType::class)->getForm();

@@ -45,7 +45,7 @@ You can also set it in a template, for one row only:
 
 These rows keep their own layout:
 
-* compound fields, like expanded choices or dates with separate selects. The fields of a sub-form or a collection follow the option.
+* compound fields, like expanded choices, dates with separate selects or the ranges of `BoundsType`. The fields of a sub-form or a collection follow the option.
 * checkboxes, radios, switches and buttons
 * fields without label (`'label' => false`)
 

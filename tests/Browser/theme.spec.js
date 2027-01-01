@@ -16,7 +16,7 @@ const test = base.extend({
 });
 
 const field = (page, name, selector = 'input, select, textarea, button') => page.locator(`[data-case="${name}"]`).locator(selector);
-const frame = (page, name) => field(page, name, ['money', 'percent', 'addons'].some((type) => name.startsWith(type)) ? '[data-slot="input-group"]' : undefined);
+const frame = (page, name) => field(page, name, ['money', 'percent', 'addons', 'bounds'].some((type) => name.startsWith(type)) ? '[data-slot="input-group"]' : undefined);
 const style = (locator, property, pseudo) => locator.evaluate((element, [name, target]) => getComputedStyle(element, target)[name], [property, pseudo]);
 const styles = (locator, property) => locator.evaluateAll((elements, name) => elements.map((element) => getComputedStyle(element)[name]), property);
 const boxes = (locator) => locator.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()));
@@ -46,7 +46,7 @@ for (const name of ['text', 'textarea', 'select', 'multiple', 'checkbox', 'radio
     });
 }
 
-for (const name of ['text', 'textarea', 'select', 'multiple', 'radios', 'checkboxes', 'cards', 'checkbox', 'radio', 'switch', 'file', 'color', 'money', 'percent', 'addons', 'date', 'time', 'datetime', 'interval', 'week']) {
+for (const name of ['text', 'textarea', 'select', 'multiple', 'radios', 'checkboxes', 'cards', 'checkbox', 'radio', 'switch', 'file', 'color', 'money', 'percent', 'addons', 'date', 'time', 'datetime', 'interval', 'week', 'bounds']) {
     test(`${name} shows its error state on every control`, async ({ page }) => {
         const normal = await style(frame(page, name).first(), 'borderTopColor');
 
@@ -59,7 +59,7 @@ for (const name of ['text', 'textarea', 'select', 'multiple', 'radios', 'checkbo
     });
 }
 
-for (const name of ['text', 'radios', 'cards', 'toggles', 'checkbox', 'switch', 'range', 'date', 'interval']) {
+for (const name of ['text', 'radios', 'cards', 'toggles', 'checkbox', 'switch', 'range', 'date', 'interval', 'bounds']) {
     test(`${name} shows its label and message in the error color`, async ({ page }) => {
         const message = await style(field(page, `${name}-error`, '[role="alert"]'), 'color');
 
@@ -127,6 +127,63 @@ for (const name of ['interval', 'interval-invert']) {
         expect(controls[2].right).toBeCloseTo(row.right, 0);
     });
 }
+
+test('bounds are side by side and fill the width of their row', async ({ page }) => {
+    const [row] = await boxes(page.locator('#form_bounds'));
+
+    const [from, to] = await boxes(field(page, 'bounds', '[data-slot="input-group"]'));
+
+    expect(from.top).toBe(to.top);
+    expect(from.width).toBeCloseTo(to.width, 0);
+    expect(from.left).toBeCloseTo(row.left, 0);
+    expect(to.right).toBeCloseTo(row.right, 0);
+});
+
+test('bounds are stacked in a narrow container', async ({ page }) => {
+    await page.locator('[data-case="bounds"]').evaluate((element) => { element.style.width = '300px'; });
+
+    const [from, to] = await boxes(field(page, 'bounds', '[data-slot="input-group"]'));
+
+    expect(to.top).toBeGreaterThan(from.bottom);
+    expect(to.width).toBeCloseTo(300, 0);
+});
+
+for (const { viewport, width, stacked } of [{ viewport: 375, width: 343, stacked: true }, { viewport: 1280, width: 464, stacked: false }]) {
+    test(`datetime bounds have room for their value in a container of ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width: viewport, height: 720 });
+        await page.locator('[data-case="bounds-datetimes"]').evaluate((element, value) => { element.style.width = `${value}px`; }, width);
+        const inputs = field(page, 'bounds-datetimes', 'input[type="datetime-local"]');
+
+        const [from, to] = await boxes(inputs);
+        const needed = await inputs.first().evaluate((input) => {
+            input.style.width = 'max-content';
+
+            return input.getBoundingClientRect().width;
+        });
+
+        expect(to.top > from.top).toBe(stacked);
+        expect(from.width).toBeGreaterThanOrEqual(needed);
+        expect(to.width).toBeGreaterThanOrEqual(needed);
+    });
+}
+
+test('the error of a root range is above its fields', async ({ page }) => {
+    const [error] = await boxes(field(page, 'bounds-root', '[role="alert"]'));
+
+    const [from, to] = await boxes(field(page, 'bounds-root', '[data-slot="field"]'));
+
+    expect(error.bottom).toBeLessThan(from.top);
+    expect(from.top).toBe(to.top);
+});
+
+test('bounds made of several controls are stacked', async ({ page }) => {
+    const [row] = await boxes(page.locator('#form_bounds-dates'));
+
+    const [from, to] = await boxes(page.locator('#form_bounds-dates > fieldset'));
+
+    expect(to.top).toBeGreaterThan(from.bottom);
+    expect(from.width).toBeCloseTo(row.width, 0);
+});
 
 test('datetime separates its date and time rows', async ({ page }) => {
     const [date, time] = await boxes(page.locator('#form_datetime > div'));
