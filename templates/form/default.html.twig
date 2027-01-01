@@ -64,10 +64,10 @@
     {%- set attr = {'data-slot': multiple ? 'checkbox-group' : 'radio-group'}|merge(attr)|merge({class: attr_class|tailwind_merge}) -%}
     <div {{ block('widget_container_attributes') }}>
         {%- for child in form -%}
-            <div data-slot="field" data-orientation="horizontal"{% if not valid %} data-invalid="true"{% endif %}{% if child.vars.disabled or child.vars.attr.disabled|default(false) %} data-disabled="true"{% endif %} class="{{ block('class_row_horizontal')|tailwind_merge }}">
+            <div data-slot="field" data-orientation="horizontal"{% if not valid %} data-invalid="true"{% endif %}{% if child.vars.disabled or child.vars.attr.disabled|default(false) %} data-disabled="true"{% endif %} class="{{ block('class_row_checkbox')|tailwind_merge }}">
                 {%- if child.vars.help is not empty -%}
                     {{- form_widget(child, {valid: valid, attr: {'aria-describedby': (child.vars.attr['aria-describedby']|default('') ~ ' ' ~ child.vars.id ~ '_help')|trim}}) -}}
-                    <div data-slot="field-content" class="{{ block('class_row_content')|tailwind_merge }}">
+                    <div data-slot="field-content" class="{{ block('class_row_checkbox_content')|tailwind_merge }}">
                         {{- form_label(child, null, {translation_domain: choice_translation_domain, required: false}) -}}
                         {{- form_help(child) -}}
                     </div>
@@ -233,7 +233,7 @@
         {%- set attr = attr|merge({class: (block('class_dateinterval_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
         <div {{ block('widget_container_attributes') }}>
             {%- for child in form -%}
-                {{- form_row(child, child.vars.name == 'invert' ? {} : {valid: valid, row_attr: {class: block('class_dateinterval_row')}}) -}}
+                {{- form_row(child, child.vars.name == 'invert' ? {} : {valid: valid, row_orientation: 'vertical', row_attr: {class: block('class_dateinterval_row')}}) -}}
             {%- endfor -%}
         </div>
     {%- endif -%}
@@ -301,7 +301,9 @@
 {%- endblock form_errors -%}
 
 {%- block form_row -%}
-    {%- set orientation = orientation|default('vertical') -%}
+    {%- set widget_first = widget_first|default(false) -%}
+    {%- set label_first = not widget_first and not compound and label is not same as(false) and row_orientation|default('vertical') != 'vertical' -%}
+    {%- set orientation = widget_first ? 'horizontal' : (label_first ? row_orientation : 'vertical') -%}
     {%- set invalid = compound ? errors|length > 0 : not valid -%}
     {%- set describedby = attr['aria-describedby'] is defined ? [attr['aria-describedby']] : [] -%}
     {%- if help is not empty -%}
@@ -314,8 +316,10 @@
     {%- if compound -%}
         {%- set single_value = expanded is defined or widget is defined -%}
         {%- set row_class = block('class_row_fieldset') ~ ' ' ~ (single_value ? block('class_row_fieldset_single')) -%}
-    {%- elseif orientation == 'horizontal' -%}
-        {%- set row_class = block('class_row_horizontal') -%}
+    {%- elseif label_first -%}
+        {%- set row_class = orientation == 'responsive' ? block('class_row_responsive') : block('class_row_horizontal') -%}
+    {%- elseif widget_first -%}
+        {%- set row_class = block('class_row_checkbox') -%}
     {%- else -%}
         {%- set row_class = block('class_row') -%}
     {%- endif -%}
@@ -334,9 +338,16 @@
         </fieldset>
     {%- else -%}
         <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
-            {%- if orientation == 'horizontal' -%}
+            {%- if label_first -%}
+                <div data-slot="field-content" class="{{ (orientation == 'responsive' ? block('class_row_responsive_content') : block('class_row_horizontal_content'))|tailwind_merge }}">
+                    {{- form_label(form) -}}
+                    {{- form_help(form) -}}
+                    {{- form_errors(form) -}}
+                </div>
                 {{- form_widget(form, {attr: aria_attr}) -}}
-                <div data-slot="field-content" class="{{ block('class_row_content')|tailwind_merge }}">
+            {%- elseif widget_first -%}
+                {{- form_widget(form, {attr: aria_attr}) -}}
+                <div data-slot="field-content" class="{{ block('class_row_checkbox_content')|tailwind_merge }}">
                     {{- form_label(form) -}}
                     {{- form_help(form) -}}
                     {{- form_errors(form) -}}
@@ -352,7 +363,7 @@
 {%- endblock form_row -%}
 
 {%- block checkbox_row -%}
-    {%- set orientation = 'horizontal' -%}
+    {%- set widget_first = true -%}
     {{- block('form_row') -}}
 {%- endblock checkbox_row -%}
 
@@ -392,9 +403,25 @@
     group/field flex w-full flex-col gap-2 data-[invalid=true]:text-destructive
 {%- endblock class_row -%}
 
-{%- block class_row_horizontal -%}
+{%- block class_row_checkbox -%}
     group/field flex w-full flex-row items-center gap-2 data-[invalid=true]:text-destructive has-[>[data-slot=field-content]]:items-start has-[>[data-slot=field-content]]:[&>[data-slot=checkbox]]:mt-0.5 has-[>[data-slot=field-content]]:[&>[data-slot=radio-group-item]]:mt-0.5
+{%- endblock class_row_checkbox -%}
+
+{%- block class_row_horizontal -%}
+    group/field flex w-full flex-row items-center gap-4 data-[invalid=true]:text-destructive has-[>select]:items-start has-[>textarea]:items-start
 {%- endblock class_row_horizontal -%}
+
+{%- block class_row_horizontal_content -%}
+    group/field-content flex w-1/2 shrink-0 flex-col gap-0.5 leading-snug wrap-anywhere
+{%- endblock class_row_horizontal_content -%}
+
+{%- block class_row_responsive -%}
+    group/field flex w-full flex-col gap-2 data-[invalid=true]:text-destructive @md/field-group:flex-row @md/field-group:items-center @md/field-group:gap-4 @md/field-group:has-[>select]:items-start @md/field-group:has-[>textarea]:items-start
+{%- endblock class_row_responsive -%}
+
+{%- block class_row_responsive_content -%}
+    group/field-content flex flex-col gap-0.5 leading-snug wrap-anywhere @md/field-group:w-1/2 @md/field-group:shrink-0
+{%- endblock class_row_responsive_content -%}
 
 {%- block class_row_fieldset -%}
     group/field flex w-full min-w-0 flex-col gap-2 data-[invalid=true]:[&>legend]:text-destructive
@@ -408,9 +435,9 @@
     flex w-full flex-row items-center gap-2
 {%- endblock class_row_button -%}
 
-{%- block class_row_content -%}
+{%- block class_row_checkbox_content -%}
     group/field-content flex flex-1 flex-col gap-0.5 leading-snug
-{%- endblock class_row_content -%}
+{%- endblock class_row_checkbox_content -%}
 
 {%- block class_label -%}
     block w-fit text-sm leading-snug font-medium select-none group-data-[disabled=true]/field:cursor-not-allowed group-data-[disabled=true]/field:opacity-50

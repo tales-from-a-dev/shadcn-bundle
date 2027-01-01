@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-This bundle requires **PHP 8.1+**, **Symfony 6.4+** and **Tailwind CSS 4**.
+This bundle requires **PHP 8.1+**, **Symfony 6.4+** and **Tailwind CSS 4.1+**.
 
 The theme uses the CSS variables of shadcn/ui (`--primary`, `--input`, `--ring`, `--destructive`...). If your project does not define them yet, copy the CSS from the [installation guide of the Shadcn kit](https://ux.symfony.com/toolkit/kits/shadcn) or from the [manual installation of shadcn/ui](https://ui.shadcn.com/docs/installation/manual).
 
@@ -74,4 +74,4 @@ Render your forms as usual:
 
 The label of a required field has a `required` class. The theme does not style it, so that you can choose how to mark these fields.
 
-Next: [customize the theme](theme_customization.md), add [addons to your inputs](input_addons.md) or use the [custom form types](custom_form_types.md).
+Next: [customize the theme](theme_customization.md), add [addons to your inputs](input_addons.md), put the [labels beside the fields](row_orientation.md) or use the [custom form types](custom_form_types.md).

@@ -416,6 +416,62 @@ test('money applies the height to the whole group', async ({ page }) => {
     await expect(field(page, 'override-money-h-12')).toHaveCSS('height', '46px');
 });
 
+const sideBySideFields = ['text', 'textarea', 'select', 'multiple', 'file', 'color', 'range', 'money', 'addons'];
+const rowBoxes = async (page, name, type) => {
+    const row = field(page, name, `[data-slot="field"]:has(> [data-slot="field-content"] [for="${name}_${type}"])`);
+    const [[outer], [content], [control]] = await Promise.all([boxes(row), boxes(row.locator('> [data-slot="field-content"]')), boxes(row.locator('> :last-child'))]);
+
+    return { outer, content, control };
+};
+
+for (const name of ['responsive-wide', 'horizontal-narrow']) {
+    for (const type of sideBySideFields) {
+        test(`${type} is beside its label in ${name}`, async ({ page }) => {
+            const { outer, content, control } = await rowBoxes(page, name, type);
+
+            expect(content.width).toBeCloseTo(outer.width / 2, 0);
+            expect(control.left).toBeCloseTo(content.right + 16, 0);
+            expect(control.right).toBeCloseTo(outer.right, 0);
+        });
+    }
+}
+
+for (const type of sideBySideFields) {
+    test(`${type} is under its label in responsive-narrow`, async ({ page }) => {
+        const { outer, content, control } = await rowBoxes(page, 'responsive-narrow', type);
+
+        expect(control.top).toBeGreaterThanOrEqual(content.bottom);
+        expect(control.width).toBeCloseTo(outer.width, 0);
+    });
+}
+
+for (const name of ['responsive-wide', 'responsive-narrow', 'horizontal-narrow']) {
+    test(`long words stay in the label column in ${name}`, async ({ page }) => {
+        const texts = field(page, name, `[data-slot="field-content"]:has([for="${name}_long"]) > *`);
+        const { content } = await rowBoxes(page, name, 'long');
+
+        const overflows = await texts.evaluateAll((elements) => elements.map((element) => element.scrollWidth - element.clientWidth));
+        const rights = (await boxes(texts)).map(({ right }) => right);
+
+        expect(overflows).toEqual([0, 0, 0]);
+        expect(Math.max(...rights)).toBeLessThanOrEqual(content.right + 0.5);
+    });
+}
+
+test('a width of the user wins in a responsive row', async ({ page }) => {
+    await expect(field(page, 'responsive-wide', '#responsive-wide_custom')).toHaveCSS('width', '160px');
+    await expect(field(page, 'responsive-narrow', '#responsive-narrow_custom')).toHaveCSS('width', '160px');
+});
+
+test('a long text does not widen a textarea beside its label', async ({ page }) => {
+    await field(page, 'responsive-wide', 'textarea').fill('a'.repeat(300));
+
+    const { outer, content, control } = await rowBoxes(page, 'responsive-wide', 'textarea');
+
+    expect(content.width).toBeCloseTo(outer.width / 2, 0);
+    expect(control.right).toBeCloseTo(outer.right, 0);
+});
+
 test('every class of the theme exists in the stylesheet', async ({ page }) => {
     const stylesheet = readFileSync(stylesheetPath, 'utf8');
     const markers = /^(peer|required|group\/[\w-]+)$/;

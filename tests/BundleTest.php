@@ -49,6 +49,17 @@ final class BundleTest extends KernelTestCase
         $this->assertStringContainsString('>https://</span>', $html);
     }
 
+    public function testRowOrientationOptionIsRegistered(): void
+    {
+        self::bootKernel(['form_themes' => [self::THEME]]);
+        $container = self::getContainer();
+        $form = $container->get('test.form.factory')->createNamed('name', TextType::class, null, ['row_orientation' => 'responsive']);
+
+        $html = $container->get('twig')->createTemplate('{{ form_row(form) }}')->render(['form' => $form->createView()]);
+
+        $this->assertStringContainsString('data-orientation="responsive"', $html);
+    }
+
     /**
      * @param array{form_themes?: list<string>} $options
      */

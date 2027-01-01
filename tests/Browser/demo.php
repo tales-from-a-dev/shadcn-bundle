@@ -5,8 +5,10 @@ declare(strict_types=1);
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\Forms;
 use TalesFromADev\ShadcnBundle\Form\Extension\AddonTypeExtension;
+use TalesFromADev\ShadcnBundle\Form\Extension\RowOrientationTypeExtension;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\DemoType;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\FormRendererFactory;
+use TalesFromADev\ShadcnBundle\Tests\Fixtures\ResponsiveDemoType;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
@@ -24,7 +26,7 @@ $errors = [
     'This value should be true.' => ['newsletter', 'public', 'terms'],
 ];
 
-$factory = Forms::createFormFactoryBuilder()->addTypeExtension(new AddonTypeExtension())->getFormFactory();
+$factory = Forms::createFormFactoryBuilder()->addTypeExtensions([new AddonTypeExtension(), new RowOrientationTypeExtension()])->getFormFactory();
 $form = $factory->createNamed('demo', DemoType::class);
 
 $formWithErrors = $factory->createNamed('demo', DemoType::class);
@@ -40,7 +42,7 @@ $formWithErrors->get('password')->get('first')->addError(new FormError('This val
 if (!is_dir(__DIR__.'/build')) {
     mkdir(__DIR__.'/build');
 }
-foreach (['demo' => $form, 'demo_error' => $formWithErrors] as $name => $demo) {
+foreach (['demo' => $form, 'demo_error' => $formWithErrors, 'demo_responsive' => $factory->createNamed('demo', ResponsiveDemoType::class)] as $name => $demo) {
     $html = FormRendererFactory::create()->renderBlock($demo->createView(), 'form');
 
     file_put_contents(sprintf('%s/build/%s.html', __DIR__, $name), <<<HTML

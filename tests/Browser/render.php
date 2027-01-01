@@ -25,6 +25,7 @@ use Symfony\Component\Form\Extension\Core\Type\WeekType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\Forms;
 use TalesFromADev\ShadcnBundle\Form\Extension\AddonTypeExtension;
+use TalesFromADev\ShadcnBundle\Form\Extension\RowOrientationTypeExtension;
 use TalesFromADev\ShadcnBundle\Form\Type\CardChoiceType;
 use TalesFromADev\ShadcnBundle\Form\Type\SwitchType;
 use TalesFromADev\ShadcnBundle\Form\Type\ToggleGroupType;
@@ -97,7 +98,7 @@ foreach (['h-12', 'rounded-none', 'border-transparent', 'bg-muted', 'px-8', 'w-4
     $cases['override-'.$class] = [TextType::class, ['attr' => ['class' => $class]]];
 }
 
-$factory = Forms::createFormFactoryBuilder()->addTypeExtension(new AddonTypeExtension())->getFormFactory();
+$factory = Forms::createFormFactoryBuilder()->addTypeExtensions([new AddonTypeExtension(), new RowOrientationTypeExtension()])->getFormFactory();
 $renderer = FormRendererFactory::create();
 $html = '';
 foreach ($cases as $name => $case) {
@@ -119,6 +120,18 @@ $form = $factory->createNamedBuilder('group')
     ->getForm();
 $form->get('address')->add('street', TextType::class)->add('city', TextType::class);
 $html .= sprintf('<div data-case="group">%s</div>', $renderer->searchAndRenderBlock($form->createView(), 'widget'));
+
+foreach (['responsive-wide' => ['responsive', 'w-[40rem]'], 'responsive-narrow' => ['responsive', 'w-80'], 'horizontal-narrow' => ['horizontal', 'w-80']] as $name => [$orientation, $width]) {
+    $builder = $factory->createNamedBuilder($name, FormType::class, null, ['row_orientation' => $orientation]);
+    foreach (['text', 'textarea', 'select', 'multiple', 'file', 'color', 'range', 'money', 'addons', 'radios', 'interval', 'switch'] as $field) {
+        $builder->add($field, $fields[$field][0], ['help' => 'Help'] + ($fields[$field][1] ?? []));
+    }
+    $builder->add('custom', TextType::class, ['attr' => ['class' => 'w-40']]);
+    $builder->add('long', TextType::class, ['label' => str_repeat('label', 15), 'help' => str_repeat('help', 20)]);
+    $form = $builder->getForm();
+    $form->get('long')->addError(new FormError(str_repeat('error', 15)));
+    $html .= sprintf('<div data-case="%s" class="col-span-3 %s">%s</div>', $name, $width, $renderer->searchAndRenderBlock($form->createView(), 'widget'));
+}
 
 if (!is_dir(__DIR__.'/build')) {
     mkdir(__DIR__.'/build');
