@@ -129,6 +129,14 @@ $form = $factory->createNamedBuilder('group')
 $form->get('address')->add('street', TextType::class)->add('city', TextType::class);
 $html .= sprintf('<div data-case="group">%s</div>', $renderer->searchAndRenderBlock($form->createView(), 'widget'));
 
+foreach (['form-error' => ['Error message'], 'form-errors' => ['First message', str_repeat('message', 100)]] as $name => $messages) {
+    $form = $factory->createNamedBuilder($name)->add('text', TextType::class)->getForm();
+    foreach ($messages as $message) {
+        $form->addError(new FormError($message));
+    }
+    $html .= sprintf('<div data-case="%s">%s</div>', $name, $renderer->searchAndRenderBlock($form->createView(), 'widget'));
+}
+
 foreach (['responsive-wide' => ['responsive', 'w-[40rem]'], 'responsive-narrow' => ['responsive', 'w-80'], 'horizontal-narrow' => ['horizontal', 'w-80']] as $name => [$orientation, $width]) {
     $builder = $factory->createNamedBuilder($name, FormType::class, null, ['row_orientation' => $orientation]);
     foreach (['text', 'textarea', 'select', 'multiple', 'file', 'color', 'range', 'money', 'addons', 'radios', 'interval', 'switch'] as $field) {

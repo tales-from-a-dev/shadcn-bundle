@@ -149,10 +149,13 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
   * class_help
   * class_error
   * class_error_list
+  * class_alert (errors of the form itself)
+  * class_alert_icon
+  * class_alert_description
 
 ## Icons
 
-The icons are inline SVG in the `icon_checkbox`, `icon_radio` and `icon_select` blocks. Override them the same way, and keep the matching `class_*_icon` block on your icon:
+The icons are inline SVG in the `icon_checkbox`, `icon_radio`, `icon_select` and `icon_alert` blocks. Override them the same way, and keep the matching `class_*_icon` block on your icon:
 
 ```twig
 {% block icon_select -%}

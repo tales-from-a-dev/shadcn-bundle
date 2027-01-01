@@ -293,19 +293,33 @@
 
 {%- block form_errors -%}
     {%- if errors|length > 0 -%}
-        <div id="{{ id }}_errors" role="alert" data-slot="field-error" class="{{ block('class_error')|tailwind_merge }}">
-            {%- if errors|length == 1 -%}
-                {%- for error in errors -%}{{ error.message }}{%- endfor -%}
-            {%- else -%}
-                <ul class="{{ block('class_error_list')|tailwind_merge }}">
-                    {%- for error in errors -%}
-                        <li>{{ error.message }}</li>
-                    {%- endfor -%}
-                </ul>
-            {%- endif -%}
-        </div>
+        {%- set single_value = expanded is defined or widget is defined -%}
+        {%- if compound and not single_value and form is rootform -%}
+            <div id="{{ id }}_errors" role="alert" data-slot="alert" class="{{ block('class_alert')|tailwind_merge }}">
+                {{- block('icon_alert') -}}
+                <div data-slot="alert-description" class="{{ block('class_alert_description')|tailwind_merge }}">
+                    {{- block('form_errors_content') -}}
+                </div>
+            </div>
+        {%- else -%}
+            <div id="{{ id }}_errors" role="alert" data-slot="field-error" class="{{ block('class_error')|tailwind_merge }}">
+                {{- block('form_errors_content') -}}
+            </div>
+        {%- endif -%}
     {%- endif -%}
 {%- endblock form_errors -%}
+
+{%- block form_errors_content -%}
+    {%- if errors|length == 1 -%}
+        {%- for error in errors -%}{{ error.message }}{%- endfor -%}
+    {%- else -%}
+        <ul class="{{ block('class_error_list')|tailwind_merge }}">
+            {%- for error in errors -%}
+                <li>{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{%- endblock form_errors_content -%}
 
 {%- block form_row -%}
     {%- set widget_first = widget_first|default(false) -%}
@@ -401,6 +415,10 @@
 {%- block icon_select -%}
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="{{ block('class_select_icon')|tailwind_merge }}"><path d="m6 9 6 6 6-6"/></svg>
 {%- endblock icon_select -%}
+
+{%- block icon_alert -%}
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="{{ block('class_alert_icon')|tailwind_merge }}"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+{%- endblock icon_alert -%}
 
 {%- block class_field_group -%}
     group/field-group @container/field-group flex w-full flex-col gap-5 *:data-[slot=field-group]:gap-4
@@ -617,6 +635,18 @@
 {%- block class_error_list -%}
     ms-4 flex list-disc flex-col gap-1
 {%- endblock class_error_list -%}
+
+{%- block class_alert -%}
+    grid w-full grid-cols-[auto_1fr] gap-x-2 rounded-lg border border-border bg-card px-2.5 py-2 text-start text-sm text-destructive
+{%- endblock class_alert -%}
+
+{%- block class_alert_icon -%}
+    size-4 translate-y-0.5
+{%- endblock class_alert_icon -%}
+
+{%- block class_alert_description -%}
+    wrap-anywhere
+{%- endblock class_alert_description -%}
 
 {%- block class_button_base -%}
     inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4

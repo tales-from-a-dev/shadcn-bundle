@@ -66,11 +66,14 @@ Render your forms as usual:
 ```twig
 {{ form_start(form) }}
     <div class="flex flex-col gap-5">
+        {{ form_errors(form) }}
         {{ form_row(form.name) }}
         {{ form_row(form.email) }}
     </div>
 {{ form_end(form) }}
 ```
+
+`form_errors(form)` displays the errors of the form itself, like invalid credentials, in an [alert](https://ui.shadcn.com/docs/components/base/alert). `form(form)` and `form_widget(form)` already call it.
 
 The label of a required field has a `required` class. The theme does not style it, so that you can choose how to mark these fields.
 
