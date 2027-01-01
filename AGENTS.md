@@ -38,7 +38,7 @@ Mechanics to know before editing the theme:
 - `row_orientation` is inherited through the view variables and puts the label beside the control, except when `widget_first` is set. The label takes half of the row and the control keeps `w-full`, so that a width in the user classes still wins.
 - `button_widget` builds the names of the `class_button_*` and `class_button_size_*` blocks from `button_variant` and `button_size`: a new value needs a block with the same name.
 - `form_errors` displays an alert for the root form, and a plain message for its fields and sub-forms.
-- An error on a sub-form or a collection must not color its valid children: `class_row_fieldset` colors the legend only, and `class_row_fieldset_single` colors the whole field for dates and expanded choices.
+- An error on a sub-form or a collection must not color its valid children: `class_row_fieldset` colors the legend only, and `class_row_fieldset_single` colors the whole field for dates, ranges (`BoundsType`) and expanded choices.
 - The selects of dates, times and weeks have no visible label: `label_as_attr` makes `widget_attributes` print it as `aria-label`.
 - `form_widget_simple` delegates to `input_group_widget` when the field has an addon, which calls it back with `input_group` set to render the control. For these inputs, `money_widget` and `percent_widget`, the user classes go on the group, which draws the border, and not on the input.
 - An input with `opacity` paints over its icon unless the icon is positioned, hence `relative` in the `class_*_icon` blocks.
