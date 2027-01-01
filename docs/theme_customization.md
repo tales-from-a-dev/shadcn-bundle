@@ -145,6 +145,8 @@ These states have no dedicated block. Invalid controls have an `aria-invalid="tr
   * class_button_size_sm
   * class_button_size_lg
   * class_button_size_icon
+  * class_navigator_flow_group (buttons of a [form flow](buttons.md#form-flows))
+  * class_navigator_flow_row
 * Help and errors
   * class_help
   * class_error
