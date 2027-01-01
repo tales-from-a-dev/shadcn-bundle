@@ -5,7 +5,9 @@ declare(strict_types=1);
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\Forms;
 use TalesFromADev\ShadcnBundle\Form\Extension\AddonTypeExtension;
+use TalesFromADev\ShadcnBundle\Form\Extension\ButtonVariantTypeExtension;
 use TalesFromADev\ShadcnBundle\Form\Extension\RowOrientationTypeExtension;
+use TalesFromADev\ShadcnBundle\Tests\Fixtures\ButtonDemoType;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\DemoType;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\FormRendererFactory;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\ResponsiveDemoType;
@@ -26,7 +28,7 @@ $errors = [
     'This value should be true.' => ['newsletter', 'public', 'terms'],
 ];
 
-$factory = Forms::createFormFactoryBuilder()->addTypeExtensions([new AddonTypeExtension(), new RowOrientationTypeExtension()])->getFormFactory();
+$factory = Forms::createFormFactoryBuilder()->addTypeExtensions([new AddonTypeExtension(), new ButtonVariantTypeExtension(), new RowOrientationTypeExtension()])->getFormFactory();
 $form = $factory->createNamed('demo', DemoType::class);
 
 $formWithErrors = $factory->createNamed('demo', DemoType::class);
@@ -42,7 +44,14 @@ $formWithErrors->get('password')->get('first')->addError(new FormError('This val
 if (!is_dir(__DIR__.'/build')) {
     mkdir(__DIR__.'/build');
 }
-foreach (['demo' => $form, 'demo_error' => $formWithErrors, 'demo_responsive' => $factory->createNamed('demo', ResponsiveDemoType::class)] as $name => $demo) {
+$demos = [
+    'demo' => $form,
+    'demo_error' => $formWithErrors,
+    'demo_responsive' => $factory->createNamed('demo', ResponsiveDemoType::class),
+    'demo_buttons' => $factory->createNamed('demo', ButtonDemoType::class),
+];
+foreach ($demos as $name => $demo) {
+    $width = 'demo_buttons' === $name ? 'max-w-xl' : 'max-w-lg';
     $html = FormRendererFactory::create()->renderBlock($demo->createView(), 'form');
 
     file_put_contents(sprintf('%s/build/%s.html', __DIR__, $name), <<<HTML
@@ -55,7 +64,7 @@ foreach (['demo' => $form, 'demo_error' => $formWithErrors, 'demo_responsive' =>
                 <link rel="stylesheet" href="theme.css">
             </head>
             <body>
-                <main class="mx-auto w-full max-w-lg px-6 py-8">{$html}</main>
+                <main class="mx-auto w-full {$width} px-6 py-8">{$html}</main>
             </body>
         </html>
 

@@ -254,8 +254,15 @@
 
 {%- block button_widget -%}
     {%- set type = type|default('button') -%}
-    {%- set attr_class = (type == 'submit' ? block('class_submit') : block('class_button')) ~ ' ' ~ attr.class|default('') -%}
-    {%- set attr = {'data-slot': 'button'}|merge(attr)|merge({class: attr_class|tailwind_merge}) -%}
+    {%- if button_variant|default is empty -%}
+        {%- set attr_class = type == 'submit' ? block('class_submit') : block('class_button') -%}
+    {%- else -%}
+        {%- set attr_class = block('class_button_base') ~ ' ' ~ block('class_button_' ~ button_variant) -%}
+    {%- endif -%}
+    {%- if button_size|default('default') != 'default' -%}
+        {%- set attr_class = attr_class ~ ' ' ~ block('class_button_size_' ~ button_size) -%}
+    {%- endif -%}
+    {%- set attr = {'data-slot': 'button'}|merge(attr)|merge({class: (attr_class ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
     {{- parent() -}}
 {%- endblock button_widget -%}
 
@@ -616,9 +623,49 @@
 {%- endblock class_button_base -%}
 
 {%- block class_button -%}
-    {{- block('class_button_base') }} border-border bg-background hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50
+    {{- block('class_button_base') }} {{ block('class_button_outline') }}
 {%- endblock class_button -%}
 
 {%- block class_submit -%}
-    {{- block('class_button_base') }} bg-primary text-primary-foreground hover:bg-primary/80
+    {{- block('class_button_base') }} {{ block('class_button_default') }}
 {%- endblock class_submit -%}
+
+{%- block class_button_default -%}
+    bg-primary text-primary-foreground hover:bg-primary/80
+{%- endblock class_button_default -%}
+
+{%- block class_button_outline -%}
+    border-border bg-background hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50
+{%- endblock class_button_outline -%}
+
+{%- block class_button_secondary -%}
+    bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]
+{%- endblock class_button_secondary -%}
+
+{%- block class_button_ghost -%}
+    hover:bg-muted hover:text-foreground dark:hover:bg-muted/50
+{%- endblock class_button_ghost -%}
+
+{%- block class_button_destructive -%}
+    bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40
+{%- endblock class_button_destructive -%}
+
+{%- block class_button_link -%}
+    text-primary underline-offset-4 hover:underline
+{%- endblock class_button_link -%}
+
+{%- block class_button_size_xs -%}
+    h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs [&_svg:not([class*='size-'])]:size-3
+{%- endblock class_button_size_xs -%}
+
+{%- block class_button_size_sm -%}
+    h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] [&_svg:not([class*='size-'])]:size-3.5
+{%- endblock class_button_size_sm -%}
+
+{%- block class_button_size_lg -%}
+    h-9
+{%- endblock class_button_size_lg -%}
+
+{%- block class_button_size_icon -%}
+    size-8 px-0
+{%- endblock class_button_size_icon -%}

@@ -12,6 +12,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormRenderer;
 use TalesFromADev\ShadcnBundle\Form\Extension\AddonTypeExtension;
+use TalesFromADev\ShadcnBundle\Form\Extension\ButtonVariantTypeExtension;
 use TalesFromADev\ShadcnBundle\Form\Extension\RowOrientationTypeExtension;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\StubTranslator;
 use TalesFromADev\Twig\Extra\Tailwind\TailwindExtension;
@@ -71,6 +72,7 @@ abstract class AbstractShadcnLayoutTestCase extends FormLayoutTestCase
     {
         return [
             new AddonTypeExtension(),
+            new ButtonVariantTypeExtension(),
             new RowOrientationTypeExtension(),
         ];
     }

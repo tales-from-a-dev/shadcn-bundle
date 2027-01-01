@@ -263,6 +263,50 @@ test('a click on the description of a card selects it', async ({ page }) => {
     await expect(field(page, 'cards').first()).toBeChecked();
 });
 
+test('every button variant has its own style', async ({ page }) => {
+    const looks = await Promise.all(['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'].map(async (variant) => {
+        const button = field(page, `button-${variant}`);
+
+        return [await style(button, 'backgroundColor'), await style(button, 'color'), await style(button, 'borderTopColor')].join(' ');
+    }));
+
+    expect(new Set(looks).size).toBe(looks.length);
+});
+
+for (const variant of ['default', 'outline', 'secondary', 'ghost', 'destructive']) {
+    test(`button ${variant} changes on hover`, async ({ page }) => {
+        const button = field(page, `button-${variant}`);
+        const before = await style(button, 'backgroundColor');
+
+        await button.hover();
+
+        await expect(button).not.toHaveCSS('background-color', before);
+    });
+}
+
+test('button link is underlined on hover', async ({ page }) => {
+    const button = field(page, 'button-link');
+    await expect(button).toHaveCSS('text-decoration-line', 'none');
+
+    await button.hover();
+
+    await expect(button).toHaveCSS('text-decoration-line', 'underline');
+});
+
+for (const [size, [height, radius, fontSize]] of Object.entries({ xs: ['24px', '8px', '12px'], sm: ['28px', '8px', '12.8px'], lg: ['36px', '10px', '14px'], icon: ['32px', '10px', '14px'] })) {
+    test(`button size ${size} overrides the default size`, async ({ page }) => {
+        const button = field(page, `button-size-${size}`);
+
+        await expect(button).toHaveCSS('height', height);
+        await expect(button).toHaveCSS('border-top-left-radius', radius);
+        await expect(button).toHaveCSS('font-size', fontSize);
+    });
+}
+
+test('an icon button is a square', async ({ page }) => {
+    await expect(field(page, 'button-size-icon')).toHaveCSS('width', '32px');
+});
+
 test('the buttons of a toggle group are connected', async ({ page }) => {
     const items = field(page, 'toggles', '[data-slot="toggle-group-item"]');
 

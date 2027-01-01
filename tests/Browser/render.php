@@ -25,6 +25,7 @@ use Symfony\Component\Form\Extension\Core\Type\WeekType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\Forms;
 use TalesFromADev\ShadcnBundle\Form\Extension\AddonTypeExtension;
+use TalesFromADev\ShadcnBundle\Form\Extension\ButtonVariantTypeExtension;
 use TalesFromADev\ShadcnBundle\Form\Extension\RowOrientationTypeExtension;
 use TalesFromADev\ShadcnBundle\Form\Type\CardChoiceType;
 use TalesFromADev\ShadcnBundle\Form\Type\SwitchType;
@@ -98,7 +99,14 @@ foreach (['h-12', 'rounded-none', 'border-transparent', 'bg-muted', 'px-8', 'w-4
     $cases['override-'.$class] = [TextType::class, ['attr' => ['class' => $class]]];
 }
 
-$factory = Forms::createFormFactoryBuilder()->addTypeExtensions([new AddonTypeExtension(), new RowOrientationTypeExtension()])->getFormFactory();
+foreach (['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as $variant) {
+    $cases['button-'.$variant] = [ButtonType::class, ['button_variant' => $variant]];
+}
+foreach (['xs', 'sm', 'lg', 'icon'] as $size) {
+    $cases['button-size-'.$size] = [ButtonType::class, ['button_size' => $size]];
+}
+
+$factory = Forms::createFormFactoryBuilder()->addTypeExtensions([new AddonTypeExtension(), new ButtonVariantTypeExtension(), new RowOrientationTypeExtension()])->getFormFactory();
 $renderer = FormRendererFactory::create();
 $html = '';
 foreach ($cases as $name => $case) {

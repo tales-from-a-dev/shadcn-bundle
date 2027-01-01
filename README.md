@@ -21,6 +21,7 @@ The bulk of the documentation is stored in the [`docs`](docs/index.md) directory
     * [Class blocks list](docs/theme_customization.md#class-blocks-list)
 * [Input addons](docs/input_addons.md#input-addons)
 * [Row orientation](docs/row_orientation.md#row-orientation)
+* [Buttons](docs/buttons.md#buttons)
 * [Custom form types](docs/custom_form_types.md#custom-form-types)
     * [CardChoiceType](docs/custom_form_types.md#cardchoicetype)
     * [SwitchType](docs/custom_form_types.md#switchtype)
@@ -44,7 +45,7 @@ npm ci && npx playwright install --only-shell chromium
 npm test
 ```
 
-After a visible change of the theme, run `npm run screenshots` in the same directory to update the images above from `DemoType` and `ResponsiveDemoType`. It needs Firefox (`npx playwright install firefox`), the only browser where the filled part of a range is colored.
+After a visible change of the theme, run `npm run screenshots` in the same directory to update the images of the documentation from `DemoType`, `ResponsiveDemoType` and `ButtonDemoType`. It needs Firefox (`npx playwright install firefox`), the only browser where the filled part of a range is colored.
 
 ## Credits
 

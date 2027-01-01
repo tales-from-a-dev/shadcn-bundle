@@ -6,6 +6,7 @@ namespace TalesFromADev\ShadcnBundle\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpKernel\KernelInterface;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\TestKernel;
@@ -47,6 +48,17 @@ final class BundleTest extends KernelTestCase
 
         $this->assertStringContainsString('data-slot="input-group"', $html);
         $this->assertStringContainsString('>https://</span>', $html);
+    }
+
+    public function testButtonOptionsAreRegistered(): void
+    {
+        self::bootKernel(['form_themes' => [self::THEME]]);
+        $container = self::getContainer();
+        $form = $container->get('test.form.factory')->createNamed('name', SubmitType::class, null, ['button_variant' => 'secondary']);
+
+        $html = $container->get('twig')->createTemplate('{{ form_widget(form) }}')->render(['form' => $form->createView()]);
+
+        $this->assertStringContainsString('bg-secondary', $html);
     }
 
     public function testRowOrientationOptionIsRegistered(): void
