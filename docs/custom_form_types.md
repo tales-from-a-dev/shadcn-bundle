@@ -54,7 +54,12 @@ $builder->add('plan', CardChoiceType::class, [
 ]);
 ```
 
-This is the `choice_help` option added to `ChoiceType` in Symfony 8.2. `CardChoiceType` also provides it on lower versions, without the `ChoiceList::help()` wrapper.
+A string is always read as a property path, so pass a static method or a function as `Plan::describe(...)` and not as `'App\Plan::describe'`.
+
+> [!WARNING]
+> `help_html` applies to the help of the field and to the text of every choice. When it is `true`, escape the texts that come from your users.
+
+This is the `choice_help` option added to `ChoiceType` in Symfony 8.2. `CardChoiceType` also provides it on lower versions, with two differences: the `ChoiceList::help()` wrapper does not exist, and property paths ignore the `framework.property_access` configuration.
 
 ## SwitchType
 
