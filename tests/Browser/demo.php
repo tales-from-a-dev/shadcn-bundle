@@ -41,6 +41,8 @@ foreach ($errors as $message => $fields) {
 $formWithErrors->get('password')->get('first')->addError(new FormError('This value is too short.'));
 $formWithErrors->get('password')->get('first')->addError(new FormError('This value should contain a digit.'));
 
+$formWithErrors->addError(new FormError('Your changes could not be saved. Check the fields below.'));
+
 if (!is_dir(__DIR__.'/build')) {
     mkdir(__DIR__.'/build');
 }

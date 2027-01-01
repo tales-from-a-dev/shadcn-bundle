@@ -70,6 +70,22 @@ for (const name of ['text', 'radios', 'cards', 'toggles', 'checkbox', 'switch', 
     });
 }
 
+for (const name of ['form-error', 'form-errors']) {
+    test(`${name} is a bordered alert above the fields`, async ({ page }) => {
+        const alert = field(page, name, '[role="alert"]');
+        const message = await style(field(page, 'text-error', '[role="alert"]'), 'color');
+
+        const [[box], [icon], [description], [text]] = await Promise.all([alert, alert.locator('svg'), alert.locator('[data-slot="alert-description"]'), field(page, name)].map(boxes));
+
+        await expect(alert).toHaveCSS('border-top-width', '1px');
+        await expect(alert).toHaveCSS('color', message);
+        expect(box.width).toBeCloseTo(text.width, 0);
+        expect(box.bottom).toBeLessThan(text.top);
+        expect(description.left).toBeCloseTo(icon.right + 8, 0);
+        expect(description.right).toBeLessThan(box.right);
+    });
+}
+
 test('an error on a collection does not color its valid entries', async ({ page }) => {
     const message = await style(field(page, 'collection-error', '[role="alert"]'), 'color');
     const text = await style(field(page, 'text'), 'color');
