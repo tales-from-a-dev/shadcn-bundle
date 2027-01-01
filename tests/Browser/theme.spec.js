@@ -323,6 +323,18 @@ test('an icon button is a square', async ({ page }) => {
     await expect(field(page, 'button-size-icon')).toHaveCSS('width', '32px');
 });
 
+test('the buttons of a form flow are on one row, and only one is primary', async ({ page }) => {
+    const buttons = field(page, 'flow', 'button');
+    const primary = await style(field(page, 'submit'), 'backgroundColor');
+
+    const tops = (await boxes(buttons)).map(({ top }) => top);
+    const backgrounds = await styles(buttons, 'backgroundColor');
+
+    expect(tops).toHaveLength(3);
+    expect(new Set(tops).size).toBe(1);
+    expect(backgrounds.map((background) => background === primary)).toEqual([false, true, false]);
+});
+
 test('the buttons of a toggle group are connected', async ({ page }) => {
     const items = field(page, 'toggles', '[data-slot="toggle-group-item"]');
 

@@ -30,6 +30,7 @@ use TalesFromADev\ShadcnBundle\Form\Extension\RowOrientationTypeExtension;
 use TalesFromADev\ShadcnBundle\Form\Type\CardChoiceType;
 use TalesFromADev\ShadcnBundle\Form\Type\SwitchType;
 use TalesFromADev\ShadcnBundle\Form\Type\ToggleGroupType;
+use TalesFromADev\ShadcnBundle\Tests\Fixtures\FlowDemoType;
 use TalesFromADev\ShadcnBundle\Tests\Fixtures\FormRendererFactory;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
@@ -128,6 +129,9 @@ $form = $factory->createNamedBuilder('group')
     ->getForm();
 $form->get('address')->add('street', TextType::class)->add('city', TextType::class);
 $html .= sprintf('<div data-case="group">%s</div>', $renderer->searchAndRenderBlock($form->createView(), 'widget'));
+
+$flow = $factory->createNamed('flow', FlowDemoType::class, ['step' => 'second'])->getStepForm();
+$html .= sprintf('<div data-case="flow">%s</div>', $renderer->searchAndRenderBlock($flow->createView(), 'widget'));
 
 foreach (['form-error' => ['Error message'], 'form-errors' => ['First message', str_repeat('message', 100)]] as $name => $messages) {
     $form = $factory->createNamedBuilder($name)->add('text', TextType::class)->getForm();

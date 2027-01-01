@@ -266,6 +266,25 @@
     {{- parent() -}}
 {%- endblock button_widget -%}
 
+{%- block previous_flow_widget -%}
+    {%- set button_variant = button_variant|default('outline') -%}
+    {{- block('submit_widget') -}}
+{%- endblock previous_flow_widget -%}
+
+{%- block reset_flow_widget -%}
+    {%- set button_variant = button_variant|default('ghost') -%}
+    {{- block('submit_widget') -}}
+{%- endblock reset_flow_widget -%}
+
+{%- block navigator_flow_widget -%}
+    {%- set attr = {'data-slot': 'navigator'}|merge(attr)|merge({class: (block('class_navigator_flow_group') ~ ' ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form|filter(child => not child.rendered) -%}
+            {{- form_row(child, {row_attr: child.vars.row_attr|merge({class: block('class_navigator_flow_row') ~ ' ' ~ child.vars.row_attr.class|default('')})}) -}}
+        {%- endfor -%}
+    </div>
+{%- endblock navigator_flow_widget -%}
+
 {%- block form_label -%}
     {%- if label is not same as(false) -%}
         {%- set element = element|default('label') -%}
@@ -459,6 +478,14 @@
 {%- block class_row_button -%}
     flex w-full flex-row items-center gap-2
 {%- endblock class_row_button -%}
+
+{%- block class_navigator_flow_group -%}
+    flex w-full flex-row flex-wrap items-center gap-2
+{%- endblock class_navigator_flow_group -%}
+
+{%- block class_navigator_flow_row -%}
+    w-auto
+{%- endblock class_navigator_flow_row -%}
 
 {%- block class_row_checkbox_content -%}
     group/field-content flex flex-1 flex-col gap-0.5 leading-snug
